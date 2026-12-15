@@ -6,7 +6,9 @@ import { MediaItemForProvider, ExternalIds } from 'src/entity/mediaItem';
 import { MetadataProvider } from 'src/metadata/metadataProvider';
 import { GlobalConfiguration } from 'src/repository/globalSettings';
 
-const TMDB_API_KEY = '779734046efc1e6127485c54d3b29627';
+// Set TMDB_API_KEY in the environment to use your own TMDB key;
+// the bundled key is kept as a fallback for existing installs.
+const TMDB_API_KEY = process.env.TMDB_API_KEY || '779734046efc1e6127485c54d3b29627';
 
 type PosterSize =
   | 'w92'

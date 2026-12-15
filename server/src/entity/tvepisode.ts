@@ -72,6 +72,6 @@ export class TvEpisodeFilters {
   };
 
   public static withReleaseDateEpisodes = (episode: TvEpisode) => {
-    return episode.releaseDate !== undefined;
+    return episode.releaseDate !== undefined && episode.releaseDate !== null;
   };
 }

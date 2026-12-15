@@ -25,8 +25,22 @@ export class ProgressController {
   }>(async (req, res) => {
     const userId = Number(req.user);
 
-    const { mediaItemId, episodeId, date, action, duration, progress } =
-      req.query;
+    // Query parameters arrive as strings over HTTP; coerce the numeric
+    // ones so strict comparisons (e.g. `progress === 1` in addItem,
+    // which creates the seen entry) work for real requests (#704).
+    const mediaItemId = Number(req.query.mediaItemId);
+    const episodeId = req.query.episodeId
+      ? Number(req.query.episodeId)
+      : undefined;
+    const date = req.query.date ? Number(req.query.date) : undefined;
+    const duration = req.query.duration
+      ? Number(req.query.duration)
+      : undefined;
+    const progress =
+      req.query.progress !== undefined
+        ? Number(req.query.progress)
+        : undefined;
+    const { action } = req.query;
 
     if (progress != undefined && (progress < 0 || progress > 1)) {
       res.status(400);

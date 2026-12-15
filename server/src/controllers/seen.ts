@@ -36,16 +36,26 @@ export class SeenController {
   }>(async (req, res) => {
     const userId = Number(req.user);
 
-    const {
-      mediaItemId,
-      seasonId,
-      episodeId,
-      lastSeenAt,
-      lastSeenEpisodeId,
-      duration,
-    } = req.query;
+    // Query parameters arrive as strings over HTTP; coerce the numeric
+    // ones. In particular `date` is an epoch-milliseconds value, and
+    // `new Date('1735689600000')` is an Invalid Date, which used to
+    // silently store a NULL date for movie/episode check-ins (#704).
+    const mediaItemId = Number(req.query.mediaItemId);
+    const seasonId = req.query.seasonId
+      ? Number(req.query.seasonId)
+      : undefined;
+    const episodeId = req.query.episodeId
+      ? Number(req.query.episodeId)
+      : undefined;
+    const lastSeenEpisodeId = req.query.lastSeenEpisodeId
+      ? Number(req.query.lastSeenEpisodeId)
+      : undefined;
+    const duration = req.query.duration
+      ? Number(req.query.duration)
+      : undefined;
+    const { lastSeenAt } = req.query;
 
-    let date = req.query.date ? new Date(req.query.date) : null;
+    let date = req.query.date ? new Date(Number(req.query.date)) : null;
 
     const mediaItem = await mediaItemRepository.findOne({
       id: mediaItemId,
@@ -77,12 +87,12 @@ export class SeenController {
             id: episodeId,
           });
 
-          date = parseISO(episode.releaseDate);
+          date = episode.releaseDate ? parseISO(episode.releaseDate) : null;
         } else if (seasonId) {
           const season = await tvSeasonRepository.findOne({
             id: seasonId,
           });
-          date = parseISO(season.releaseDate);
+          date = season.releaseDate ? parseISO(season.releaseDate) : null;
         } else {
           const mediaItem = await mediaItemRepository.findOne({
             id: mediaItemId,
@@ -91,7 +101,9 @@ export class SeenController {
             res.sendStatus(400);
             return;
           }
-          date = parseISO(mediaItem.releaseDate);
+          date = mediaItem.releaseDate
+            ? parseISO(mediaItem.releaseDate)
+            : null;
         }
       }
     }
@@ -128,7 +140,7 @@ export class SeenController {
           seasonId: episode.seasonId,
           episodeId: episode.id,
           date:
-            lastSeenAt === 'release_date'
+            lastSeenAt === 'release_date' && episode.releaseDate
               ? parseISO(episode.releaseDate).getTime()
               : date?.getTime() || null,
           duration:
@@ -177,7 +189,7 @@ export class SeenController {
                 mediaItemId: mediaItemId,
                 episodeId: episode.id,
                 date:
-                  lastSeenAt === 'release_date'
+                  lastSeenAt === 'release_date' && episode.releaseDate
                     ? parseISO(episode.releaseDate).getTime()
                     : date?.getTime() || null,
                 duration:

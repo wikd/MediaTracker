@@ -122,6 +122,59 @@ describe('Seen controller', () => {
     expect(res.statusCode).toEqual(400);
   });
 
+  // Regression test for #704: over HTTP, query parameters are strings.
+  // An epoch-milliseconds date passed as a string must not become an
+  // Invalid Date stored as NULL.
+  test('movie - string query params store the date', async () => {
+    const seenController = new SeenController();
+    const now = Date.now();
+
+    const res = await request(seenController.add, {
+      userId: Data.user.id,
+      requestQuery: {
+        mediaItemId: String(Data.movie.id),
+        date: String(now),
+      },
+    });
+
+    expect(res.statusCode).toEqual(200);
+
+    const row = await Database.knex('seen')
+      .where('mediaItemId', Data.movie.id)
+      .where('userId', Data.user.id)
+      .whereNull('episodeId')
+      .first();
+
+    expect(row.date).toEqual(now);
+
+    await Database.knex('seen').delete();
+  });
+
+  test('lastSeenEpisode - string query params', async () => {
+    const seenController = new SeenController();
+
+    const res = await request(seenController.add, {
+      userId: Data.user.id,
+      requestQuery: {
+        mediaItemId: String(Data.tvShow.id),
+        lastSeenEpisodeId: String(Data.episode2.id),
+        date: String(Date.now()),
+      },
+    });
+
+    expect(res.statusCode).toEqual(200);
+
+    const rows = await Database.knex('seen')
+      .where('mediaItemId', Data.tvShow.id)
+      .where('userId', Data.user.id)
+      .whereNotNull('episodeId');
+
+    expect(rows.length).toBe(2);
+    expect(rows.every((row) => row.date !== null)).toBe(true);
+
+    await Database.knex('seen').delete();
+  });
+
   test('date earlier then current date should be allowed', async () => {
     const seenController = new SeenController();
 

@@ -196,6 +196,7 @@ const sendNotifications = async (
 
   if (
     newMediaItem.releaseDate !== oldMediaItem.releaseDate &&
+    newMediaItem.releaseDate &&
     parseISO(newMediaItem.releaseDate) > new Date()
   ) {
     const releaseDate = newMediaItem.releaseDate;
@@ -292,6 +293,7 @@ const sendNotifications = async (
       if (
         oldMediaItemLastSeason.releaseDate !==
           newMediaItemLastSeason.releaseDate &&
+        newMediaItemLastSeason.releaseDate &&
         parseISO(newMediaItemLastSeason.releaseDate) > new Date()
       ) {
         const seasonNumber = newMediaItemLastSeason.seasonNumber;
