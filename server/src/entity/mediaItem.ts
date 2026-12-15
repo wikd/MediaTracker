@@ -13,6 +13,7 @@ export type ExternalIds = {
   tvdbId?: number;
   tvmazeId?: number;
   igdbId?: number;
+  rawgId?: number;
   openlibraryId?: string;
   audibleId?: string;
   traktId?: number;
@@ -128,6 +129,7 @@ export const mediaItemColumns = <const>[
   'genres',
   'id',
   'igdbId',
+  'rawgId',
   'imdbId',
   'audibleId',
   'lastTimeUpdated',

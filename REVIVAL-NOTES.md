@@ -55,6 +55,29 @@ progress controllers treated them as numbers.
   because this sandbox blocks npm's chown and has a small /tmp. A normal
   `npm install` on a regular machine / in Docker should just work.
 
+## RAWG games provider (2026-12-15)
+
+IGDB needs a Twitch developer app, and Twitch locks developer
+registration behind SMS 2FA. RAWG (rawg.io) is now an alternative games
+provider whose free API key only needs an email signup.
+
+- Enable it: get a key at https://rawg.io/apidocs and set the
+  `RAWG_API_KEY` environment variable (wired through `config.ts` →
+  global configuration, same as `IGDB_CLIENT_ID`/`IGDB_CLIENT_SECRET`).
+- Provider selection: IGDB stays the default games provider when Twitch
+  credentials are configured. When only `RAWG_API_KEY` is set, RAWG is
+  used for game search. Either way, items already tracked from one
+  provider keep refreshing from that provider (lookup by source name).
+- New `rawgId` column on `mediaItem` (migration
+  `20261215000000_rawgId.ts`, unique per media type like the other
+  external ids). Search results are marked `needsDetails` because RAWG
+  search responses have no description/developer; details are fetched
+  when the item is opened/added.
+- `findByExternalId` gained a `video_game` branch (it had none):
+  resolves by `igdbId` via IGDB or `rawgId` via RAWG.
+- Without a key, RAWG search throws a clear "RAWG API key is not
+  configured" error instead of failing obscurely.
+
 ## Remaining
 
 - [ ] Docker image publishing via GitHub Actions (build is slow: libvips

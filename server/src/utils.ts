@@ -126,6 +126,12 @@ export const generateExternalUrl = (mediaItem: MediaItemBase) => {
         .toLowerCase()
         .replaceAll(' ', '-')}`;
     }
+
+    if (mediaItem.rawgId) {
+      return `https://rawg.io/games/${mediaItem.title
+        .toLowerCase()
+        .replaceAll(' ', '-')}`;
+    }
   }
 
   if (mediaItem.mediaType === 'book') {

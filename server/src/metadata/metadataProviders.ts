@@ -2,12 +2,15 @@ import { MediaItemForProvider, MediaType } from 'src/entity/mediaItem';
 import { Audible } from 'src/metadata/provider/audible';
 import { IGDB } from 'src/metadata/provider/igdb';
 import { OpenLibrary } from 'src/metadata/provider/openlibrary';
+import { RAWG } from 'src/metadata/provider/rawg';
+import { GlobalConfiguration } from 'src/repository/globalSettings';
 import { TMDbMovie, TMDbTv } from 'src/metadata/provider/tmdb';
 import _ from 'lodash';
 import { MetadataProvider } from 'src/metadata/metadataProvider';
 
 const providers = <const>[
   new IGDB(),
+  new RAWG(),
   new Audible(),
   new OpenLibrary(),
   new TMDbMovie(),
@@ -30,9 +33,25 @@ class MetadataProviders {
   }
 
   public get(mediaType: MediaType, name?: string): MetadataProvider {
-    return name
-      ? this.metadataProviders.get(mediaType)?.get(name)
-      : this.metadataProviders.get(mediaType)?.values().next().value;
+    if (name) {
+      return this.metadataProviders.get(mediaType)?.get(name);
+    }
+
+    // Games have two providers. IGDB stays the default when Twitch
+    // credentials are configured; RAWG takes over when only a RAWG
+    // API key is present (Twitch dev registration requires SMS 2FA).
+    if (mediaType === 'video_game') {
+      const configuration = GlobalConfiguration.configuration;
+      const hasIgdbCredentials = Boolean(
+        configuration.igdbClientId && configuration.igdbClientSecret
+      );
+
+      if (configuration.rawgApiKey && !hasIgdbCredentials) {
+        return this.metadataProviders.get(mediaType)?.get('RAWG');
+      }
+    }
+
+    return this.metadataProviders.get(mediaType)?.values().next().value;
   }
 
   public details(

@@ -505,6 +505,7 @@ const mapRawResult = (row: any): MediaItemItemsResponse => {
     tmdbId: row['mediaItem.tmdbId'],
     tvmazeId: row['mediaItem.tvmazeId'],
     igdbId: row['mediaItem.igdbId'],
+    rawgId: row['mediaItem.rawgId'],
     openlibraryId: row['mediaItem.openlibraryId'],
     tvdbId: row['mediaItem.tvdbId'],
     traktId: row['mediaItem.traktId'],

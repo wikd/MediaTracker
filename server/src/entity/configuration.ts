@@ -6,6 +6,7 @@ export type Configuration = {
   serverLang?: ServerLang;
   igdbClientId?: string;
   igdbClientSecret?: string;
+  rawgApiKey?: string;
 };
 
 export type ServerLang = 'da' | 'de' | 'en' | 'es' | 'fr' | 'ko' | 'pt';

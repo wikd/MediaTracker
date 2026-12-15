@@ -2,7 +2,9 @@ import _ from 'lodash';
 import { ExternalIds, MediaType } from 'src/entity/mediaItem';
 import { logger } from 'src/logger';
 import { Audible } from 'src/metadata/provider/audible';
+import { IGDB } from 'src/metadata/provider/igdb';
 import { OpenLibrary } from 'src/metadata/provider/openlibrary';
+import { RAWG } from 'src/metadata/provider/rawg';
 import { TMDbMovie, TMDbTv } from 'src/metadata/provider/tmdb';
 import { tvEpisodeRepository } from 'src/repository/episode';
 import { mediaItemRepository } from 'src/repository/mediaItem';
@@ -68,6 +70,7 @@ export const findMediaItemOrEpisodeByExternalId = async (args: {
     tmdbId?: number;
     audibleId?: string;
     igdbId?: number;
+    rawgId?: number;
   };
   seasonNumber?: number;
   episodeNumber?: number;
@@ -83,7 +86,7 @@ export const findMediaItemOrEpisodeByExternalId = async (args: {
     };
   }
 
-  if (!id.imdbId && !id.tmdbId && !id.audibleId && !id.igdbId) {
+  if (!id.imdbId && !id.tmdbId && !id.audibleId && !id.igdbId && !id.rawgId) {
     return {
       error: 'At least one external id is required',
     };
@@ -240,6 +243,27 @@ const searchMediaItem = async (args: {
         // eslint-disable-next-line no-empty
       } catch (error) {}
       logger.error(`unable to find audiobook with audibleId: ${id.audibleId}`);
+    }
+  } else if (mediaType === 'video_game') {
+    if (id.igdbId) {
+      try {
+        const res = await new IGDB().details({ igdbId: id.igdbId });
+        if (res) {
+          return res;
+        }
+        // eslint-disable-next-line no-empty
+      } catch (error) {}
+      logger.error(`unable to find video game with igdbId: ${id.igdbId}`);
+    }
+    if (id.rawgId) {
+      try {
+        const res = await new RAWG().details({ rawgId: id.rawgId });
+        if (res) {
+          return res;
+        }
+        // eslint-disable-next-line no-empty
+      } catch (error) {}
+      logger.error(`unable to find video game with rawgId: ${id.rawgId}`);
     }
   } else if (mediaType === 'book') {
     if (id.openlibraryId) {

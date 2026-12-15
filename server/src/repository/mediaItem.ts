@@ -373,6 +373,7 @@ class MediaItemRepository extends repository<MediaItemBase>({
     imdbId?: string[];
     tvmazeId?: number[];
     igdbId?: number[];
+    rawgId?: number[];
     openlibraryId?: number[];
     audibleId?: string[];
     goodreadsId?: number[];
@@ -443,6 +444,9 @@ class MediaItemRepository extends repository<MediaItemBase>({
         }
         if (params.igdbId) {
           qb.orWhere('igdbId', params.igdbId);
+        }
+        if (params.rawgId) {
+          qb.orWhere('rawgId', params.rawgId);
         }
         if (params.openlibraryId) {
           qb.orWhere('openlibraryId', params.openlibraryId);
@@ -710,6 +714,7 @@ const externalIdColumnNames = <const>[
   'imdbId',
   'tmdbId',
   'igdbId',
+  'rawgId',
   'tvmazeId',
   'audibleId',
   'traktId',

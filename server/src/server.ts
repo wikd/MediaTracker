@@ -204,6 +204,7 @@ type ApplicationConfig = {
   audibleLang: AudibleCountryCode;
   igdbClientId?: string;
   igdbClientSecret?: string;
+  rawgApiKey?: string;
   demo?: boolean;
 };
 export class Application {
@@ -233,6 +234,7 @@ export class Application {
         audibleLang: this.#config.audibleLang,
         igdbClientId: this.#config.igdbClientId,
         igdbClientSecret: this.#config.igdbClientSecret,
+        rawgApiKey: this.#config.rawgApiKey,
       });
     } else {
       await configurationRepository.update({
@@ -242,6 +244,7 @@ export class Application {
         igdbClientId: this.#config.igdbClientId || configuration.igdbClientId,
         igdbClientSecret:
           this.#config.igdbClientSecret || configuration.igdbClientSecret,
+        rawgApiKey: this.#config.rawgApiKey || configuration.rawgApiKey,
       });
     }
 
@@ -288,6 +291,7 @@ export const initialize = async (args: {
   audibleLang: AudibleCountryCode;
   igdbClientId?: string;
   igdbClientSecret?: string;
+  rawgApiKey?: string;
   demo?: boolean;
 }) => {
   const {
@@ -296,6 +300,7 @@ export const initialize = async (args: {
     audibleLang,
     igdbClientId,
     igdbClientSecret,
+    rawgApiKey,
     demo,
   } = args;
   Config.migrate();
@@ -319,6 +324,7 @@ export const initialize = async (args: {
       audibleLang: audibleLang || 'us',
       igdbClientId: igdbClientId,
       igdbClientSecret: igdbClientSecret,
+      rawgApiKey: rawgApiKey,
     });
   } else {
     await configurationRepository.update({
@@ -327,6 +333,7 @@ export const initialize = async (args: {
       audibleLang: audibleLang || configuration.audibleLang,
       igdbClientId: igdbClientId || configuration.igdbClientId,
       igdbClientSecret: igdbClientSecret || configuration.igdbClientSecret,
+      rawgApiKey: rawgApiKey || configuration.rawgApiKey,
     });
   }
 
@@ -415,6 +422,7 @@ export const createAndStartServer = async () => {
       audibleLang: Config.AUDIBLE_LANG,
       igdbClientId: Config.IGDB_CLIENT_ID,
       igdbClientSecret: Config.IGDB_CLIENT_SECRET,
+      rawgApiKey: Config.RAWG_API_KEY,
       demo: Config.DEMO,
     });
     server = new Server({
