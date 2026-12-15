@@ -8,6 +8,25 @@ import { Knex } from 'knex';
  *
  * WARNING: audiobook data deleted by this migration cannot be
  * recovered by rolling back.
+ *
+ * NOTE: the audibleId / audibleCountryCode columns are deliberately
+ * NOT dropped. On SQLite, knex implements dropColumn by rebuilding
+ * the table (create temp, copy, DROP TABLE mediaItem, rename), and
+ * with foreign-key enforcement on (better-sqlite3's default) the
+ * DROP TABLE fails whenever any surviving item has dependent rows
+ * (seen, listItem, season, ...):
+ *   SqliteError: DROP TABLE "mediaItem" - FOREIGN KEY constraint failed
+ * That is exactly what happened in production on 2026-12-15; the
+ * migration ran in a transaction, so it rolled back completely and
+ * left the database in its pre-migration state. The columns are
+ * unused by the code and their values are nulled below, so keeping
+ * them is harmless and keeps this migration atomic. Do not "finish
+ * the job" by dropping them without disabling foreign keys outside
+ * a transaction.
+ *
+ * Every step is guarded/idempotent, so the migration is safe to
+ * re-run from a partially-applied state (e.g. audiobook rows already
+ * deleted, or the new columns already present).
  */
 export async function up(knex: Knex): Promise<void> {
   const audiobooks = await knex('mediaItem')
@@ -40,38 +59,43 @@ export async function up(knex: Knex): Promise<void> {
     await knex('mediaItem').whereIn('id', audiobookIds).delete();
   }
 
-  if (await knex.schema.hasColumn('mediaItem', 'audibleId')) {
+  // Clear any leftover audible data on surviving rows; the columns
+  // themselves stay (see note above).
+  for (const column of ['audibleId', 'audibleCountryCode']) {
+    if (await knex.schema.hasColumn('mediaItem', column)) {
+      await knex('mediaItem').whereNotNull(column).update(column, null);
+    }
+  }
+
+  if (!(await knex.schema.hasColumn('mediaItem', 'anilistId'))) {
     await knex.schema.alterTable('mediaItem', (table) => {
-      table.dropUnique(['audibleId', 'mediaType']);
-    });
-    await knex.schema.alterTable('mediaItem', (table) => {
-      table.dropColumn('audibleId');
+      table.integer('anilistId');
+      table.unique(['anilistId', 'mediaType']);
     });
   }
 
-  if (await knex.schema.hasColumn('mediaItem', 'audibleCountryCode')) {
+  if (!(await knex.schema.hasColumn('mediaItem', 'numberOfEpisodes'))) {
     await knex.schema.alterTable('mediaItem', (table) => {
-      table.dropColumn('audibleCountryCode');
+      table.integer('numberOfEpisodes');
     });
   }
-
-  await knex.schema.alterTable('mediaItem', (table) => {
-    table.integer('anilistId');
-    table.integer('numberOfEpisodes');
-    table.unique(['anilistId', 'mediaType']);
-  });
 }
 
 export async function down(knex: Knex): Promise<void> {
-  await knex.schema.alterTable('mediaItem', (table) => {
-    table.dropUnique(['anilistId', 'mediaType']);
-    table.dropColumn('anilistId');
-    table.dropColumn('numberOfEpisodes');
-  });
+  // anilistId / numberOfEpisodes are left in place for the same
+  // reason up() keeps the audible columns: dropping them rebuilds
+  // mediaItem on SQLite and fails under foreign-key enforcement.
+  // Deleted audiobook data cannot be restored either way.
+  if (!(await knex.schema.hasColumn('mediaItem', 'audibleId'))) {
+    await knex.schema.alterTable('mediaItem', (table) => {
+      table.string('audibleId');
+      table.unique(['audibleId', 'mediaType']);
+    });
+  }
 
-  await knex.schema.alterTable('mediaItem', (table) => {
-    table.string('audibleId');
-    table.string('audibleCountryCode');
-    table.unique(['audibleId', 'mediaType']);
-  });
+  if (!(await knex.schema.hasColumn('mediaItem', 'audibleCountryCode'))) {
+    await knex.schema.alterTable('mediaItem', (table) => {
+      table.string('audibleCountryCode');
+    });
+  }
 }

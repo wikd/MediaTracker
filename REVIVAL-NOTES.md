@@ -134,13 +134,22 @@ Media types are now `movie`, `tv`, `anime`, `video_game`, `book`
   every `mediaItem` with `mediaType = 'audiobook'` and its dependent
   rows (`seen`, `userRating`, `listItem`, `progress`,
   `notificationsHistory`, `watchlist` if present, plus any
-  `season`/`episode` rows pointing at it) are deleted, then the
-  `audibleId` and `audibleCountryCode` columns are dropped. There is
-  no undo for the deleted rows (down-migration only restores empty
-  columns). Back up the database before deploying if audiobook
-  history matters. Verified by
+  `season`/`episode` rows pointing at it) are deleted. There is
+  no undo for the deleted rows. Back up the database before
+  deploying if audiobook history matters. Verified by
   `__tests__/migrations/animeRemoveAudiobooks.test.ts` on databases
   with and without audiobook rows.
+- **The `audibleId` / `audibleCountryCode` columns are NOT dropped**
+  (values are nulled instead). The first version of the migration
+  dropped them, which on SQLite makes knex rebuild `mediaItem`
+  (temp table, copy, `DROP TABLE mediaItem`, rename); with
+  foreign-key enforcement on (better-sqlite3's default) that DROP
+  fails whenever surviving items have dependent rows — production
+  hit `SqliteError: DROP TABLE "mediaItem" - FOREIGN KEY constraint
+  failed` on 2026-12-15. The migration runs in a transaction, so it
+  rolled back fully and left the DB pre-migration. Keeping the dead
+  columns keeps the migration atomic and idempotent; don't drop
+  them without disabling FK checks outside a transaction.
 - i18n: audiobook strings were left in the locale JSON files
   (client + server). They're unused but harmless; removing them from
   every locale risks breaking the lingui compile for no user-visible
