@@ -64,10 +64,10 @@ const book = {
   numberOfPages: 123,
 };
 
-const audiobook = {
+const anime = {
   id: 4,
   lastTimeUpdated: new Date().getTime(),
-  mediaType: 'audiobook',
+  mediaType: 'anime',
   source: 'user',
   title: 'title4',
   runtime: 999,
@@ -103,9 +103,9 @@ const seen = {
     mediaItemId: book.id,
     duration: 12,
   },
-  audiobook: {
+  anime: {
     userId: user.id,
-    mediaItemId: audiobook.id,
+    mediaItemId: anime.id,
   },
   videoGame: {
     userId: user.id,
@@ -138,9 +138,9 @@ const progress = {
     progress: 0.3,
     date: Date.now(),
   },
-  audiobook: {
+  anime: {
     userId: user.id,
-    mediaItemId: audiobook.id,
+    mediaItemId: anime.id,
     progress: 0.4,
     date: Date.now(),
   },
@@ -180,7 +180,7 @@ describe('statistics summary', () => {
     await Database.knex('mediaItem').insert(movie);
     await Database.knex('mediaItem').insert(videoGame);
     await Database.knex('mediaItem').insert(book);
-    await Database.knex('mediaItem').insert(audiobook);
+    await Database.knex('mediaItem').insert(anime);
 
     await Database.knex('seen').insert(Object.values(seen));
     await Database.knex('progress').insert(Object.values(progress));
@@ -191,11 +191,11 @@ describe('statistics summary', () => {
   test('should sum correctly', async () => {
     const res = await userStatisticsSummary(user.id);
 
-    expect(res.audiobook.numberOfPages).toBe(0);
-    expect(res.audiobook.episodes).toBe(0);
-    expect(res.audiobook.items).toBe(1);
-    expect(res.audiobook.plays).toBe(1);
-    expect(res.audiobook.duration).toBe(Math.round(audiobook.runtime));
+    expect(res.anime.numberOfPages).toBe(0);
+    expect(res.anime.episodes).toBe(0);
+    expect(res.anime.items).toBe(1);
+    expect(res.anime.plays).toBe(1);
+    expect(res.anime.duration).toBe(Math.round(anime.runtime));
 
     expect(res.video_game.numberOfPages).toBe(0);
     expect(res.video_game.episodes).toBe(0);

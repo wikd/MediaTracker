@@ -132,27 +132,27 @@ export const StatisticsSummary: FunctionComponent = () => {
               </div>
             </div>
           )}
-          {data.audiobook?.plays > 0 && (
+          {data.anime?.plays > 0 && (
             <div className="mb-6 mr-6">
               <div className="text-lg font-bold">
-                <Trans>Audiobooks</Trans>
+                <Trans>Anime</Trans>
               </div>
-              {data.audiobook.duration > 0 && (
+              {data.anime.duration > 0 && (
                 <div className="whitespace-nowrap">
                   <Trans>
                     <b>
                       <FormatDuration
-                        milliseconds={data.audiobook.duration * 60 * 1000}
+                        milliseconds={data.anime.duration * 60 * 1000}
                       />{' '}
                     </b>
-                    listening
+                    watching
                   </Trans>
                 </div>
               )}
               <div>
                 <Trans>
-                  <b>{data.audiobook.items}</b> audiobooks (
-                  <b>{data.audiobook.plays}</b> plays)
+                  <b>{data.anime.items}</b> anime (
+                  <b>{data.anime.plays}</b> plays)
                 </Trans>
               </div>
             </div>

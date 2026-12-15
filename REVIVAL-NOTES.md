@@ -95,6 +95,95 @@ accents only (no neon). CSS/Tailwind-level only:
   color with border; rating badge dark translucent.
 - Light theme untouched. Client builds clean (webpack, warnings only).
 
+## Audiobooks removed, anime added (2026-12-15)
+
+Media types are now `movie`, `tv`, `anime`, `video_game`, `book`
+(was: movie, tv, video_game, book, audiobook).
+
+### Where media types / audiobook were referenced (map)
+
+- Server: `entity/mediaItem.ts` (`MediaType`, `ExternalIds`,
+  `mediaItemColumns`), `metadata/metadataProviders.ts` (provider per
+  type), `metadata/provider/*` (tmdb, igdb, rawg, openlibrary,
+  audible), `metadata/findByExternalId.ts`, `repository/mediaItem.ts`
+  (external-id lookup), `knex/queries/items.ts` + `details.ts`,
+  `controllers/progress.ts` (by-external-id), `controllers/
+  statisticsController.ts` (generic, grouped by mediaType),
+  `controllers/calendar.ts` (generic), `config.ts` (`AUDIBLE_LANG`),
+  `entity/configuration.ts` + `server.ts` (audibleLang plumbing),
+  `utils.ts` (`generateExternalUrl`), generated
+  `generated/routes/routes.ts` + `openapi.json` (regenerated via
+  `build:routes`), migrations (historical ones left untouched).
+- Client: `Router.tsx` (route per type), `components/Nav.tsx`,
+  `components/GridItem.tsx` (type label), `components/Poster.tsx`
+  (audiobook square posters), `utils.ts` (`isAudiobook`,
+  `canMetadataBeUpdated`), `components/FilterBy.tsx`,
+  `components/SetProgress.tsx`, `components/StatisticsSummary.tsx`,
+  `components/AddAndRemoveFromSeenHistoryButton.tsx`,
+  `components/SelectSeenDate.tsx`, `pages/Details.tsx`,
+  `pages/SeenHistory.tsx`, `pages/Calendar.tsx` (event colors),
+  `pages/settings/Configuration.tsx` (Audible language setting),
+  i18n locale JSONs.
+
+### Audiobook removal
+
+- Audible provider, its tests/mocks, and `client/public/logo/audible.png`
+  deleted. `AUDIBLE_LANG` env var and the Audible-language setting are
+  gone (remove `AUDIBLE_LANG` from compose; it's ignored if left).
+- **Migration `20261215000001_animeRemoveAudiobooks.ts` DELETES DATA:**
+  every `mediaItem` with `mediaType = 'audiobook'` and its dependent
+  rows (`seen`, `userRating`, `listItem`, `progress`,
+  `notificationsHistory`, `watchlist` if present, plus any
+  `season`/`episode` rows pointing at it) are deleted, then the
+  `audibleId` and `audibleCountryCode` columns are dropped. There is
+  no undo for the deleted rows (down-migration only restores empty
+  columns). Back up the database before deploying if audiobook
+  history matters. Verified by
+  `__tests__/migrations/animeRemoveAudiobooks.test.ts` on databases
+  with and without audiobook rows.
+- i18n: audiobook strings were left in the locale JSON files
+  (client + server). They're unused but harmless; removing them from
+  every locale risks breaking the lingui compile for no user-visible
+  gain. The `narrators` column/field was also left in place.
+- Historical migrations and their tests still mention audible —
+  they describe old schema states and must stay as-is.
+
+### Anime + AniList provider
+
+- New media type `anime`: nav entry, `/anime` route, search, lists,
+  statistics (runtime-based, like movies), calendar (pink events),
+  details page with AniList external link.
+- Provider `server/src/metadata/provider/anilist.ts`: AniList GraphQL
+  API (`https://graphql.anilist.co`), **no API key needed**. Search by
+  title (`type: ANIME`), details by id. Maps `anilistId`, title
+  (english, falling back to romaji), native title as originalTitle,
+  cover `extraLarge`/`large` → poster, banner → backdrop,
+  `startDate` → releaseDate, genres, description with HTML stripped,
+  `episodes` → episode count, `duration` (minutes/episode) →
+  runtime, `siteUrl` → website. Requests paced at 700ms via
+  RequestQueue (AniList limit ~90/min).
+- New columns (same migration as above): `anilistId` (unique per
+  media type) and `numberOfEpisodes` on `mediaItem`, plumbed through
+  ExternalIds/mediaItemColumns/repository/findByExternalId/
+  generateExternalUrl like `rawgId`. Note: `numberOfEpisodes` was
+  previously only a computed TV episode count; it's now also a real
+  column holding the AniList episode total for anime. The items
+  query qualifies the computed count to avoid ambiguity; TV behavior
+  is unchanged.
+- **Episode tracking limitation:** anime is single-item tracking,
+  not per-episode like TV. AniList doesn't reliably provide
+  per-episode titles/dates, and reusing the TV season/episode
+  infrastructure would have risked breaking TV. Instead, progress
+  works like other types, and the Set Progress dialog accepts an
+  episodes-watched count (converted to a progress fraction using the
+  AniList episode total). Marking finished creates a seen entry,
+  same as movies.
+- Tests: AniList provider tests with mocked GraphQL responses
+  (`__tests__/metadata/provider/anilist.test.ts`); audible tests
+  removed; statistics/external-url/repository/config tests updated.
+  Server suite 224/224 (51 suites; baseline was 221/221), client webpack
+  build clean apart from bundle-size warnings.
+
 ## Remaining
 
 - [ ] Docker image publishing via GitHub Actions (build is slow: libvips

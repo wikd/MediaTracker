@@ -3,7 +3,7 @@ import { t, Trans } from '@lingui/macro';
 import { useConfiguration } from 'src/api/configuration';
 import { CheckboxWithTitleAndDescription } from 'src/components/Checkbox';
 import { SettingsSegment } from 'src/components/SettingsSegment';
-import { AudibleCountryCode, ServerLang, TmdbLang } from 'mediatracker-api';
+import { ServerLang, TmdbLang } from 'mediatracker-api';
 
 export const SettingsConfigurationPage: FunctionComponent = () => {
   const { configuration, update, isLoading } = useConfiguration();
@@ -38,30 +38,6 @@ export const SettingsConfigurationPage: FunctionComponent = () => {
               <option value="fr">French</option>
               <option value="ko">Korean</option>
               <option value="pt">Portuguese</option>
-            </select>
-          </SettingsSegment>
-
-          <div className="mt-3" />
-
-          <SettingsSegment title={t`Audible language`}>
-            <select
-              value={configuration.audibleLang?.toLowerCase() || 'us'}
-              onChange={(e) =>
-                update({
-                  audibleLang: e.currentTarget.value as AudibleCountryCode,
-                })
-              }
-            >
-              <option value="au">Australia (English)</option>
-              <option value="ca">Canada (English)</option>
-              <option value="de">Deutschland (Deutsch)</option>
-              <option value="es">España (Castellano)</option>
-              <option value="fr">France (Français)</option>
-              <option value="in">India (English)</option>
-              <option value="it">Italia (Italiano)</option>
-              <option value="uk">UK (English)</option>
-              <option value="us">United States (English)</option>
-              <option value="jp">日本 (日本語)</option>
             </select>
           </SettingsSegment>
 

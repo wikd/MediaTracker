@@ -277,10 +277,6 @@ router.patch(
           ],
           type: 'string',
         },
-        AudibleCountryCode: {
-          enum: ['au', 'ca', 'de', 'es', 'fr', 'in', 'it', 'jp', 'uk', 'us'],
-          type: 'string',
-        },
         ServerLang: {
           enum: ['da', 'de', 'en', 'es', 'fr', 'ko', 'pt'],
           type: 'string',
@@ -292,17 +288,12 @@ router.patch(
         tmdbLang: {
           oneOf: [{ $ref: '#/definitions/TmdbLang' }, { type: 'null' }],
         },
-        audibleLang: {
-          oneOf: [
-            { $ref: '#/definitions/AudibleCountryCode' },
-            { type: 'null' },
-          ],
-        },
         serverLang: {
           oneOf: [{ $ref: '#/definitions/ServerLang' }, { type: 'null' }],
         },
         igdbClientId: { type: ['string', 'null'] },
         igdbClientSecret: { type: ['string', 'null'] },
+        rawgApiKey: { type: ['string', 'null'] },
       },
     },
   }),
@@ -420,7 +411,7 @@ router.get(
         },
         SortOrder: { enum: ['asc', 'desc'], type: 'string' },
         MediaType: {
-          enum: ['audiobook', 'book', 'movie', 'tv', 'video_game'],
+          enum: ['anime', 'book', 'movie', 'tv', 'video_game'],
           type: 'string',
         },
       },
@@ -436,7 +427,7 @@ router.get(
       $schema: 'http://json-schema.org/draft-07/schema#',
       definitions: {
         MediaType: {
-          enum: ['audiobook', 'book', 'movie', 'tv', 'video_game'],
+          enum: ['anime', 'book', 'movie', 'tv', 'video_game'],
           type: 'string',
         },
         MediaItemOrderBy: {
@@ -707,7 +698,7 @@ router.put(
       $schema: 'http://json-schema.org/draft-07/schema#',
       definitions: {
         MediaType: {
-          enum: ['audiobook', 'book', 'movie', 'tv', 'video_game'],
+          enum: ['anime', 'book', 'movie', 'tv', 'video_game'],
           type: 'string',
         },
       },
@@ -719,7 +710,7 @@ router.put(
           properties: {
             imdbId: { type: ['string', 'null'] },
             tmdbId: { type: ['number', 'null'] },
-            audibleId: { type: ['string', 'null'] },
+            anilistId: { type: ['number', 'null'] },
             igdbId: { type: ['number', 'null'] },
           },
         },
@@ -772,7 +763,7 @@ router.get(
       $schema: 'http://json-schema.org/draft-07/schema#',
       definitions: {
         MediaType: {
-          enum: ['audiobook', 'book', 'movie', 'tv', 'video_game'],
+          enum: ['anime', 'book', 'movie', 'tv', 'video_game'],
           type: 'string',
         },
       },
@@ -821,7 +812,7 @@ router.put(
       $schema: 'http://json-schema.org/draft-07/schema#',
       definitions: {
         MediaType: {
-          enum: ['audiobook', 'book', 'movie', 'tv', 'video_game'],
+          enum: ['anime', 'book', 'movie', 'tv', 'video_game'],
           type: 'string',
         },
       },

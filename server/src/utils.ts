@@ -7,12 +7,9 @@ import sharp from 'sharp';
 
 import { Config } from 'src/config';
 import { Database } from 'src/dbconfig';
-import { AudibleCountryCode } from 'src/entity/configuration';
 import { MediaItemBase } from 'src/entity/mediaItem';
 import { TvSeason } from 'src/entity/tvseason';
 import { logger } from 'src/logger';
-import { Audible } from 'src/metadata/provider/audible';
-import { GlobalConfiguration } from 'src/repository/globalSettings';
 
 export type ImageType = 'poster' | 'backdrop';
 
@@ -140,14 +137,9 @@ export const generateExternalUrl = (mediaItem: MediaItemBase) => {
     }
   }
 
-  if (mediaItem.mediaType === 'audiobook') {
-    if (mediaItem.audibleId) {
-      const audibleDomain = new Audible().domain(
-        mediaItem.audibleCountryCode ||
-          (GlobalConfiguration.configuration.audibleLang?.toLocaleLowerCase() as AudibleCountryCode)
-      );
-
-      return `https://audible.${audibleDomain}/pd/${mediaItem.audibleId}?overrideBaseCountry=true&ipRedirectOverride=true`;
+  if (mediaItem.mediaType === 'anime') {
+    if (mediaItem.anilistId) {
+      return `https://anilist.co/anime/${mediaItem.anilistId}`;
     }
   }
 };

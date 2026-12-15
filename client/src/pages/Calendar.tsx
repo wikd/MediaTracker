@@ -114,6 +114,8 @@ const eventColor = (mediaType: MediaType) => {
       return 'orange';
     case 'video_game':
       return 'violet';
+    case 'anime':
+      return 'pink';
   }
 };
 

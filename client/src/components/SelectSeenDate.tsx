@@ -14,7 +14,7 @@ import {
 
 import {
   formatEpisodeNumber,
-  isAudiobook,
+  isAnime,
   isBook,
   isMovie,
   isTvShow,
@@ -73,15 +73,11 @@ export const SelectSeenDateComponent: FunctionComponent<{
   return (
     <div className="p-2">
       <div className="max-w-sm mx-5 my-3 text-3xl font-bold text-center">
-        {isAudiobook(mediaItem) && (
-          <Trans>When did you listen to &quot;{mediaItem.title}&quot;?</Trans>
-        )}
-
         {isBook(mediaItem) && (
           <Trans>When did you read &quot;{mediaItem.title}&quot;?</Trans>
         )}
 
-        {isMovie(mediaItem) && (
+        {(isMovie(mediaItem) || isAnime(mediaItem)) && (
           <Trans>When did you see &quot;{mediaItem.title}&quot;?</Trans>
         )}
 

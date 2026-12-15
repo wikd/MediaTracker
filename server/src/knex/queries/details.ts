@@ -220,7 +220,10 @@ export const getDetailsKnex = async (params: {
     unseenEpisodesCount: unseenEpisodesCount,
     nextAiring: nextAiring,
     lastAiring: lastAiring,
-    numberOfEpisodes: numberOfEpisodes,
+    numberOfEpisodes:
+      mediaItem.mediaType === 'anime'
+        ? mediaItem.numberOfEpisodes
+        : numberOfEpisodes,
     lastSeenAt: lastSeen,
     poster: mediaItem.posterId
       ? `/img/${mediaItem.posterId}`

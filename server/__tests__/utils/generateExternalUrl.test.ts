@@ -58,7 +58,7 @@ describe('generateExternalUrl', () => {
   test('should NOT generate link from imdb and media types other then tv or movie', async () => {
     expect(
       generateExternalUrl({
-        mediaType: 'audiobook',
+        mediaType: 'anime',
         source: 'user',
         title: 'The Prestige',
         imdbId: 'tt0482571',
@@ -87,7 +87,7 @@ describe('generateExternalUrl', () => {
   test('should NOT generate link from tmdb and media types other then tv or movie', async () => {
     expect(
       generateExternalUrl({
-        mediaType: 'audiobook',
+        mediaType: 'anime',
         source: 'user',
         title: 'The Prestige',
         tmdbId: 1124,
@@ -135,25 +135,14 @@ describe('generateExternalUrl', () => {
     ).toBe('https://openlibrary.org/works/OL23166W');
   });
 
-  test('should generate link to audible for audiobook with correct domain', async () => {
+  test('should generate link to anilist for anime', async () => {
     expect(
       generateExternalUrl({
-        mediaType: 'audiobook',
+        mediaType: 'anime',
         source: 'user',
-        title: 'East of Eden',
-        audibleId: 'B09N7P9W5B',
-        audibleCountryCode: 'uk',
+        title: 'Cowboy Bebop',
+        anilistId: 1,
       })
-    ).toMatch('https://audible.co.uk/pd/B09N7P9W5B');
-
-    expect(
-      generateExternalUrl({
-        mediaType: 'audiobook',
-        source: 'user',
-        title: 'East of Eden',
-        audibleId: 'B09N7QD3TR',
-        audibleCountryCode: 'us',
-      })
-    ).toMatch('https://audible.com/pd/B09N7QD3TR');
+    ).toBe('https://anilist.co/anime/1');
   });
 });

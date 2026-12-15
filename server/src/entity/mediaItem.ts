@@ -2,10 +2,9 @@ import { UserRating } from 'src/entity/userRating';
 import { Seen } from 'src/entity/seen';
 import { TvEpisode } from 'src/entity/tvepisode';
 import { TvSeason } from 'src/entity/tvseason';
-import { AudibleCountryCode } from 'src/entity/configuration';
 import { List } from 'src/entity/list';
 
-export type MediaType = 'tv' | 'movie' | 'book' | 'video_game' | 'audiobook';
+export type MediaType = 'tv' | 'movie' | 'book' | 'video_game' | 'anime';
 
 export type ExternalIds = {
   tmdbId?: number;
@@ -15,7 +14,7 @@ export type ExternalIds = {
   igdbId?: number;
   rawgId?: number;
   openlibraryId?: string;
-  audibleId?: string;
+  anilistId?: number;
   traktId?: number;
   goodreadsId?: number;
 };
@@ -47,7 +46,6 @@ export type MediaItemBase = ExternalIds & {
   narrators?: string[];
   language?: string;
   numberOfPages?: number;
-  audibleCountryCode?: AudibleCountryCode;
   needsDetails?: boolean;
   lockedAt?: number;
 };
@@ -131,7 +129,8 @@ export const mediaItemColumns = <const>[
   'igdbId',
   'rawgId',
   'imdbId',
-  'audibleId',
+  'anilistId',
+  'numberOfEpisodes',
   'lastTimeUpdated',
   'mediaType',
   'network',
@@ -156,7 +155,6 @@ export const mediaItemColumns = <const>[
   'goodreadsId',
   'numberOfPages',
   'traktId',
-  'audibleCountryCode',
   'tvdbId',
   'externalPosterUrl',
   'externalBackdropUrl',

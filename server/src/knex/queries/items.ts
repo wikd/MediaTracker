@@ -97,7 +97,7 @@ const getItemsKnexSql = async (args: GetItemsArgs) => {
     .select({
       lastSeenAt: 'lastSeen.date',
       'lastSeen2.mediaItemId': 'lastSeen2.mediaItemId',
-      numberOfEpisodes: 'numberOfEpisodes',
+      numberOfEpisodes: 'numberOfEpisodes.numberOfEpisodes',
       unseenEpisodesCount: 'unseenEpisodesCount',
       seenEpisodesCount: 'seenEpisodesCount',
       progress: 'progress.progress',
@@ -510,7 +510,7 @@ const mapRawResult = (row: any): MediaItemItemsResponse => {
     tvdbId: row['mediaItem.tvdbId'],
     traktId: row['mediaItem.traktId'],
     imdbId: row['mediaItem.imdbId'],
-    audibleId: row['mediaItem.audibleId'],
+    anilistId: row['mediaItem.anilistId'],
     mediaType: row['mediaItem.mediaType'],
     numberOfSeasons: row['mediaItem.numberOfSeasons'],
     status: row['mediaItem.status'],
@@ -552,7 +552,10 @@ const mapRawResult = (row: any): MediaItemItemsResponse => {
     onWatchlist: Boolean(row['listItem.id']),
     unseenEpisodesCount: row.unseenEpisodesCount || 0,
     seenEpisodesCount: row['seenEpisodesCount'],
-    numberOfEpisodes: row.numberOfEpisodes,
+    numberOfEpisodes:
+      row['mediaItem.mediaType'] === 'anime'
+        ? row['mediaItem.numberOfEpisodes']
+        : row.numberOfEpisodes,
     nextAiring:
       row['mediaItem.mediaType'] === 'tv'
         ? row['upcomingEpisode.releaseDate']

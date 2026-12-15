@@ -209,10 +209,6 @@ const PosterSpring: FunctionComponent<{
 };
 
 const tailwindcssAspectRatioForMediaType = (mediaType?: MediaType) => {
-  if (mediaType === 'audiobook') {
-    return 'aspect-[1/1]';
-  }
-
   if (mediaType === 'video_game') {
     return 'aspect-[3/4]';
   }
@@ -221,10 +217,6 @@ const tailwindcssAspectRatioForMediaType = (mediaType?: MediaType) => {
 };
 
 const aspectRatioForMediaType = (mediaType?: MediaType) => {
-  if (mediaType === 'audiobook') {
-    return 1 / 1;
-  }
-
   if (mediaType === 'video_game') {
     return 3 / 4;
   }

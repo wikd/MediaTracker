@@ -9,7 +9,7 @@ jest.mock('src/config', () => {
       ...jest.requireActual('src/config').Config,
       validate: jest.requireActual('src/config').Config.validate,
       migrate: jest.requireActual('src/config').Config.migrate,
-      AUDIBLE_LANG: 'abc',
+      TMDB_LANG: 'abc',
     },
   };
 
@@ -95,6 +95,6 @@ describe('config', () => {
   });
 
   test('validate should throw on invalid option', () => {
-    expect(() => Config.validate()).toThrowError(/AUDIBLE_LANG.*abc/);
+    expect(() => Config.validate()).toThrowError(/TMDB_LANG.*abc/);
   });
 });

@@ -5,7 +5,6 @@ import { Plural, Trans } from '@lingui/macro';
 import { parseISO } from 'date-fns';
 
 import {
-  AudibleCountryCode,
   MediaItemDetailsResponse,
   MediaItemItemsResponse,
   TvEpisode,
@@ -20,7 +19,7 @@ import {
   hasBeenReleased,
   hasProgress,
   hasReleaseDate,
-  isAudiobook,
+  isAnime,
   isBook,
   isMovie,
   isOnWatchlist,
@@ -39,7 +38,6 @@ import { Poster } from 'src/components/Poster';
 import { Modal } from 'src/components/Modal';
 import { useOtherUser } from 'src/api/user';
 import { SetProgressComponent } from 'src/components/SetProgress';
-import { useConfiguration } from 'src/api/configuration';
 import { AddToListButtonWithModal } from 'src/components/AddToListModal';
 import {
   AddToSeenHistoryButton,
@@ -127,30 +125,10 @@ const WhereToWatchComponent: FunctionComponent<{
   );
 };
 
-const audibleLanguages: Record<AudibleCountryCode, string> = {
-  au: 'au',
-  ca: 'ca',
-  de: 'de',
-  fr: 'fr',
-  in: 'in',
-  it: 'it',
-  es: 'es',
-  jp: 'co.jp',
-  uk: 'co.uk',
-  us: 'com',
-};
-
 const ExternalLinks: FunctionComponent<{
   mediaItem: MediaItemDetailsResponse;
 }> = (props) => {
   const { mediaItem } = props;
-  const { configuration } = useConfiguration();
-
-  const audibleDomain =
-    audibleLanguages[
-      mediaItem.audibleCountryCode || configuration.audibleLang?.toLowerCase()
-    ] || 'com';
-
   return (
     <div className="flex h-5">
       {mediaItem.imdbId && (
@@ -184,11 +162,13 @@ const ExternalLinks: FunctionComponent<{
         />
       )}
 
-      {mediaItem.audibleId && (
-        <IconWithLink
-          href={`https://audible.${audibleDomain}/pd/${mediaItem.audibleId}?overrideBaseCountry=true&ipRedirectOverride=true`}
-          src="logo/audible.png"
-        />
+      {mediaItem.anilistId && (
+        <a
+          className="flex mr-2 underline"
+          href={`https://anilist.co/anime/${mediaItem.anilistId}`}
+        >
+          AniList
+        </a>
       )}
     </div>
   );
@@ -368,6 +348,15 @@ export const DetailsPage: FunctionComponent = () => {
             </div>
           )}
 
+          {isAnime(mediaItem) && mediaItem.numberOfEpisodes && (
+            <div>
+              <span className="font-bold">
+                <Trans>Episodes</Trans>:{' '}
+              </span>
+              {mediaItem.numberOfEpisodes}
+            </div>
+          )}
+
           {isTvShow(mediaItem) && (
             <>
               <div>
@@ -466,7 +455,7 @@ export const DetailsPage: FunctionComponent = () => {
               >
                 {isMovie(mediaItem) && <Trans>I am watching it</Trans>}
                 {isBook(mediaItem) && <Trans>I am reading it</Trans>}
-                {isAudiobook(mediaItem) && <Trans>I am listening it</Trans>}
+                {isAnime(mediaItem) && <Trans>I am watching it</Trans>}
                 {isVideoGame(mediaItem) && <Trans>I am playing it</Trans>}
               </div>
             )}
@@ -484,8 +473,8 @@ export const DetailsPage: FunctionComponent = () => {
                 >
                   {isMovie(mediaItem) && <Trans>I finished watching it</Trans>}
                   {isBook(mediaItem) && <Trans>I finished reading it</Trans>}
-                  {isAudiobook(mediaItem) && (
-                    <Trans>I finished listening it</Trans>
+                  {isAnime(mediaItem) && (
+                    <Trans>I finished watching it</Trans>
                   )}
                   {isVideoGame(mediaItem) && (
                     <Trans>I finished playing it</Trans>
@@ -529,19 +518,13 @@ export const DetailsPage: FunctionComponent = () => {
       )}
       {mediaItem.lastSeenAt > 0 && (
         <div className="mt-3">
-          {isAudiobook(mediaItem) && (
-            <Trans>
-              Last listened at {new Date(mediaItem.lastSeenAt).toLocaleString()}
-            </Trans>
-          )}
-
           {isBook(mediaItem) && (
             <Trans>
               Last read at {new Date(mediaItem.lastSeenAt).toLocaleString()}
             </Trans>
           )}
 
-          {(isMovie(mediaItem) || isTvShow(mediaItem)) && (
+          {(isMovie(mediaItem) || isTvShow(mediaItem) || isAnime(mediaItem)) && (
             <Trans>
               Last seen at {new Date(mediaItem.lastSeenAt).toLocaleString()}
             </Trans>
@@ -557,14 +540,6 @@ export const DetailsPage: FunctionComponent = () => {
       {mediaItem.seenHistory?.length > 0 && (
         <div className="mt-3">
           <div>
-            {isAudiobook(mediaItem) && (
-              <Plural
-                value={mediaItem.seenHistory.length}
-                one="Listened 1 time"
-                other="Listened # times"
-              />
-            )}
-
             {isBook(mediaItem) && (
               <Plural
                 value={mediaItem.seenHistory.length}
@@ -573,7 +548,7 @@ export const DetailsPage: FunctionComponent = () => {
               />
             )}
 
-            {(isMovie(mediaItem) || isTvShow(mediaItem)) && (
+            {(isMovie(mediaItem) || isTvShow(mediaItem) || isAnime(mediaItem)) && (
               <Plural
                 value={mediaItem.seenHistory.length}
                 one="Seen 1 time"
@@ -590,11 +565,9 @@ export const DetailsPage: FunctionComponent = () => {
             )}
           </div>
           <Link to={`/seen-history/${mediaItem.id}`} className="underline">
-            {isAudiobook(mediaItem) && <Trans>Listened history</Trans>}
-
             {isBook(mediaItem) && <Trans>Read history</Trans>}
 
-            {(isMovie(mediaItem) || isTvShow(mediaItem)) && (
+            {(isMovie(mediaItem) || isTvShow(mediaItem) || isAnime(mediaItem)) && (
               <Trans>Seen history</Trans>
             )}
 

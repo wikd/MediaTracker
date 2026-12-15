@@ -6,7 +6,7 @@ import { TvEpisode } from 'mediatracker-api';
 import { useDetails } from 'src/api/details';
 import {
   formatEpisodeNumber,
-  isAudiobook,
+  isAnime,
   isBook,
   isMovie,
   isTvShow,
@@ -39,14 +39,6 @@ export const SeenHistoryPage: FunctionComponent = () => {
       {mediaItem.seenHistory?.length > 0 && (
         <div className="mt-3">
           <div>
-            {isAudiobook(mediaItem) && (
-              <Plural
-                value={mediaItem.seenHistory.length}
-                one="Listened 1 time"
-                other="Listened # times"
-              />
-            )}
-
             {isBook(mediaItem) && (
               <Plural
                 value={mediaItem.seenHistory.length}
@@ -55,7 +47,7 @@ export const SeenHistoryPage: FunctionComponent = () => {
               />
             )}
 
-            {(isMovie(mediaItem) || isTvShow(mediaItem)) && (
+            {(isMovie(mediaItem) || isTvShow(mediaItem) || isAnime(mediaItem)) && (
               <Plural
                 value={mediaItem.seenHistory.length}
                 one="Seen 1 time"
@@ -85,15 +77,11 @@ export const SeenHistoryPage: FunctionComponent = () => {
                 <li key={seenEntry.id}>
                   {seenEntry.date ? (
                     <>
-                      {isAudiobook(mediaItem) && (
-                        <Trans>Listened at {seenEntry.dateStr}</Trans>
-                      )}
-
                       {isBook(mediaItem) && (
                         <Trans>Read at {seenEntry.dateStr}</Trans>
                       )}
 
-                      {(isMovie(mediaItem) || isTvShow(mediaItem)) && (
+                      {(isMovie(mediaItem) || isTvShow(mediaItem) || isAnime(mediaItem)) && (
                         <Trans>Seen at {seenEntry.dateStr}</Trans>
                       )}
 

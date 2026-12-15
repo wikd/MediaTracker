@@ -1,5 +1,5 @@
 import { MediaItemForProvider, MediaType } from 'src/entity/mediaItem';
-import { Audible } from 'src/metadata/provider/audible';
+import { AniList } from 'src/metadata/provider/anilist';
 import { IGDB } from 'src/metadata/provider/igdb';
 import { OpenLibrary } from 'src/metadata/provider/openlibrary';
 import { RAWG } from 'src/metadata/provider/rawg';
@@ -11,7 +11,7 @@ import { MetadataProvider } from 'src/metadata/metadataProvider';
 const providers = <const>[
   new IGDB(),
   new RAWG(),
-  new Audible(),
+  new AniList(),
   new OpenLibrary(),
   new TMDbMovie(),
   new TMDbTv(),

@@ -88,14 +88,6 @@
                     ],
                     "nullable": true
                   },
-                  "audibleLang": {
-                    "allOf": [
-                      {
-                        "$ref": "#/components/schemas/AudibleCountryCode"
-                      }
-                    ],
-                    "nullable": true
-                  },
                   "serverLang": {
                     "allOf": [
                       {
@@ -109,6 +101,10 @@
                     "nullable": true
                   },
                   "igdbClientSecret": {
+                    "type": "string",
+                    "nullable": true
+                  },
+                  "rawgApiKey": {
                     "type": "string",
                     "nullable": true
                   }
@@ -154,14 +150,6 @@
                           ],
                           "nullable": true
                         },
-                        "audibleLang": {
-                          "allOf": [
-                            {
-                              "$ref": "#/components/schemas/AudibleCountryCode"
-                            }
-                          ],
-                          "nullable": true
-                        },
                         "serverLang": {
                           "allOf": [
                             {
@@ -175,6 +163,10 @@
                           "nullable": true
                         },
                         "igdbClientSecret": {
+                          "type": "string",
+                          "nullable": true
+                        },
+                        "rawgApiKey": {
                           "type": "string",
                           "nullable": true
                         }
@@ -1225,8 +1217,8 @@
                         "type": "number",
                         "nullable": true
                       },
-                      "audibleId": {
-                        "type": "string",
+                      "anilistId": {
+                        "type": "number",
                         "nullable": true
                       },
                       "igdbId": {
@@ -2563,7 +2555,7 @@
       },
       "MediaType": {
         "enum": [
-          "audiobook",
+          "anime",
           "book",
           "movie",
           "tv",
@@ -2715,21 +2707,6 @@
         ],
         "type": "string"
       },
-      "AudibleCountryCode": {
-        "enum": [
-          "au",
-          "ca",
-          "de",
-          "es",
-          "fr",
-          "in",
-          "it",
-          "jp",
-          "uk",
-          "us"
-        ],
-        "type": "string"
-      },
       "ServerLang": {
         "enum": [
           "da",
@@ -2790,12 +2767,16 @@
                 "type": "number",
                 "nullable": true
               },
+              "rawgId": {
+                "type": "number",
+                "nullable": true
+              },
               "openlibraryId": {
                 "type": "string",
                 "nullable": true
               },
-              "audibleId": {
-                "type": "string",
+              "anilistId": {
+                "type": "number",
                 "nullable": true
               },
               "traktId": {
@@ -2901,14 +2882,6 @@
               },
               "numberOfPages": {
                 "type": "number",
-                "nullable": true
-              },
-              "audibleCountryCode": {
-                "allOf": [
-                  {
-                    "$ref": "#/components/schemas/AudibleCountryCode"
-                  }
-                ],
                 "nullable": true
               },
               "needsDetails": {
@@ -3351,12 +3324,16 @@
                 "type": "number",
                 "nullable": true
               },
+              "rawgId": {
+                "type": "number",
+                "nullable": true
+              },
               "openlibraryId": {
                 "type": "string",
                 "nullable": true
               },
-              "audibleId": {
-                "type": "string",
+              "anilistId": {
+                "type": "number",
                 "nullable": true
               },
               "traktId": {
@@ -3462,14 +3439,6 @@
               },
               "numberOfPages": {
                 "type": "number",
-                "nullable": true
-              },
-              "audibleCountryCode": {
-                "allOf": [
-                  {
-                    "$ref": "#/components/schemas/AudibleCountryCode"
-                  }
-                ],
                 "nullable": true
               },
               "needsDetails": {
@@ -3878,7 +3847,7 @@
             },
             "type": {
               "enum": [
-                "audiobook",
+                "anime",
                 "book",
                 "episode",
                 "movie",
@@ -4336,7 +4305,7 @@
               "plays"
             ]
           },
-          "audiobook": {
+          "anime": {
             "type": "object",
             "properties": {
               "numberOfPages": {
@@ -4365,7 +4334,7 @@
           }
         },
         "required": [
-          "audiobook",
+          "anime",
           "book",
           "movie",
           "tv",

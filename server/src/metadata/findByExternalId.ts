@@ -1,7 +1,7 @@
 import _ from 'lodash';
 import { ExternalIds, MediaType } from 'src/entity/mediaItem';
 import { logger } from 'src/logger';
-import { Audible } from 'src/metadata/provider/audible';
+import { AniList } from 'src/metadata/provider/anilist';
 import { IGDB } from 'src/metadata/provider/igdb';
 import { OpenLibrary } from 'src/metadata/provider/openlibrary';
 import { RAWG } from 'src/metadata/provider/rawg';
@@ -68,7 +68,7 @@ export const findMediaItemOrEpisodeByExternalId = async (args: {
   id: {
     imdbId?: string;
     tmdbId?: number;
-    audibleId?: string;
+    anilistId?: number;
     igdbId?: number;
     rawgId?: number;
   };
@@ -86,7 +86,7 @@ export const findMediaItemOrEpisodeByExternalId = async (args: {
     };
   }
 
-  if (!id.imdbId && !id.tmdbId && !id.audibleId && !id.igdbId && !id.rawgId) {
+  if (!id.imdbId && !id.tmdbId && !id.anilistId && !id.igdbId && !id.rawgId) {
     return {
       error: 'At least one external id is required',
     };
@@ -233,16 +233,16 @@ const searchMediaItem = async (args: {
       logger.error(`unable to find movie with imdbId: ${id.imdbId}`);
     }
     return;
-  } else if (mediaType === 'audiobook') {
-    if (id.audibleId) {
+  } else if (mediaType === 'anime') {
+    if (id.anilistId) {
       try {
-        const res = await new Audible().findByAudibleId(id.audibleId);
+        const res = await new AniList().details({ anilistId: id.anilistId });
         if (res) {
           return res;
         }
         // eslint-disable-next-line no-empty
       } catch (error) {}
-      logger.error(`unable to find audiobook with audibleId: ${id.audibleId}`);
+      logger.error(`unable to find anime with anilistId: ${id.anilistId}`);
     }
   } else if (mediaType === 'video_game') {
     if (id.igdbId) {

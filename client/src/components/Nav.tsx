@@ -14,7 +14,7 @@ export const useRouteNames = () => {
     { path: '/movies', name: t`Movies` },
     { path: '/games', name: t`Games` },
     { path: '/books', name: t`Books` },
-    { path: '/audiobooks', name: t`Audiobooks` },
+    { path: '/anime', name: t`Anime` },
     { path: '/upcoming', name: t`Upcoming` },
     { path: '/in-progress', name: t`In progress` },
     { path: '/watchlist', name: t`Watchlist` },

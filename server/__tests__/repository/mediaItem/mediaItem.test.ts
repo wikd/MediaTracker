@@ -318,7 +318,8 @@ const mediaItem: MediaItemBaseWithSeasons = {
   mediaType: 'tv',
   source: 'user',
   title: 'title2',
-  audibleId: null,
+  anilistId: null,
+  numberOfEpisodes: null,
   authors: null,
   externalBackdropUrl: 'backdrop',
   developer: null,
@@ -346,7 +347,6 @@ const mediaItem: MediaItemBaseWithSeasons = {
   goodreadsId: null,
   numberOfPages: null,
   traktId: null,
-  audibleCountryCode: null,
   tvdbId: null,
   seasons: [
     {
@@ -457,7 +457,8 @@ const updatedMediaItem = {
   overview: 'new overview',
   lastTimeUpdated: new Date().getTime(),
   title: 'new title',
-  audibleId: 'audibleId',
+  anilistId: 12345,
+  numberOfEpisodes: 26,
   authors: ['author', 'author 2'],
   externalBackdropUrl: 'backdrop',
   developer: 'developer',

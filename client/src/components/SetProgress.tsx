@@ -3,7 +3,7 @@ import { Plural, Trans } from '@lingui/macro';
 
 import { MediaItemItemsResponse, MediaType } from 'mediatracker-api';
 import { addToProgress } from 'src/api/details';
-import { isAudiobook, isBook, isMovie, isVideoGame } from 'src/utils';
+import { isAnime, isBook, isMovie, isVideoGame } from 'src/utils';
 
 const InputComponent: FunctionComponent<{
   max: number;
@@ -38,8 +38,11 @@ const InputComponent: FunctionComponent<{
           }}
         />{' '}
         {isBook(mediaType) && <Plural value={value} one="page" other="pages" />}
-        {(isAudiobook(mediaType) || isMovie(mediaType)) && (
+        {isMovie(mediaType) && (
           <Plural value={value} one="minute" other="minutes" />
+        )}
+        {isAnime(mediaType) && (
+          <Plural value={value} one="episode" other="episodes" />
         )}
       </label>
     </div>
@@ -80,8 +83,7 @@ export const SetProgressComponent: FunctionComponent<{
           />
         )}
 
-        {(isAudiobook(mediaItem) || isMovie(mediaItem)) &&
-          mediaItem.runtime && (
+        {isMovie(mediaItem) && mediaItem.runtime && (
             <InputComponent
               max={mediaItem.runtime}
               progress={progress}
@@ -89,6 +91,14 @@ export const SetProgressComponent: FunctionComponent<{
               mediaType={mediaItem.mediaType}
             />
           )}
+        {isAnime(mediaItem) && mediaItem.numberOfEpisodes && (
+          <InputComponent
+            max={mediaItem.numberOfEpisodes}
+            progress={progress}
+            setProgress={setProgress}
+            mediaType={mediaItem.mediaType}
+          />
+        )}
         <div className="flex items-center">
           <input
             className="w-64 my-2"

@@ -76,7 +76,7 @@ export const GridItem: FunctionComponent<{
     (!episode && !season && mediaItem.onWatchlist);
 
   const mediaTypeString: Record<MediaType, string> = {
-    audiobook: t`Audiobook`,
+    anime: t`Anime`,
     book: t`Book`,
     movie: t`Movie`,
     tv: t`Tv`,

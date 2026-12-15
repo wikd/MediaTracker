@@ -25,7 +25,6 @@ import { catchAndLogError, durationToMilliseconds } from 'src/utils';
 import { updateMetadata } from 'src/updateMetadata';
 import { sendNotifications } from 'src/sendNotifications';
 import {
-  AudibleCountryCode,
   ServerLang,
   TmdbLang,
 } from 'src/entity/configuration';
@@ -201,7 +200,6 @@ export class Server {
 type ApplicationConfig = {
   serverLang: ServerLang;
   tmdbLang: TmdbLang;
-  audibleLang: AudibleCountryCode;
   igdbClientId?: string;
   igdbClientSecret?: string;
   rawgApiKey?: string;
@@ -231,7 +229,6 @@ export class Application {
         enableRegistration: true,
         serverLang: this.#config.serverLang,
         tmdbLang: this.#config.tmdbLang,
-        audibleLang: this.#config.audibleLang,
         igdbClientId: this.#config.igdbClientId,
         igdbClientSecret: this.#config.igdbClientSecret,
         rawgApiKey: this.#config.rawgApiKey,
@@ -240,7 +237,6 @@ export class Application {
       await configurationRepository.update({
         serverLang: this.#config.serverLang || configuration.serverLang,
         tmdbLang: this.#config.tmdbLang || configuration.tmdbLang,
-        audibleLang: this.#config.audibleLang || configuration.audibleLang,
         igdbClientId: this.#config.igdbClientId || configuration.igdbClientId,
         igdbClientSecret:
           this.#config.igdbClientSecret || configuration.igdbClientSecret,
@@ -288,7 +284,6 @@ export class Application {
 export const initialize = async (args: {
   serverLang: ServerLang;
   tmdbLang: TmdbLang;
-  audibleLang: AudibleCountryCode;
   igdbClientId?: string;
   igdbClientSecret?: string;
   rawgApiKey?: string;
@@ -297,7 +292,6 @@ export const initialize = async (args: {
   const {
     serverLang,
     tmdbLang,
-    audibleLang,
     igdbClientId,
     igdbClientSecret,
     rawgApiKey,
@@ -321,7 +315,6 @@ export const initialize = async (args: {
       enableRegistration: true,
       serverLang: serverLang || 'en',
       tmdbLang: tmdbLang || 'en',
-      audibleLang: audibleLang || 'us',
       igdbClientId: igdbClientId,
       igdbClientSecret: igdbClientSecret,
       rawgApiKey: rawgApiKey,
@@ -330,7 +323,6 @@ export const initialize = async (args: {
     await configurationRepository.update({
       serverLang: serverLang || configuration.serverLang,
       tmdbLang: tmdbLang || configuration.tmdbLang,
-      audibleLang: audibleLang || configuration.audibleLang,
       igdbClientId: igdbClientId || configuration.igdbClientId,
       igdbClientSecret: igdbClientSecret || configuration.igdbClientSecret,
       rawgApiKey: rawgApiKey || configuration.rawgApiKey,
@@ -419,7 +411,6 @@ export const createAndStartServer = async () => {
     const res = await initialize({
       serverLang: Config.SERVER_LANG,
       tmdbLang: Config.TMDB_LANG,
-      audibleLang: Config.AUDIBLE_LANG,
       igdbClientId: Config.IGDB_CLIENT_ID,
       igdbClientSecret: Config.IGDB_CLIENT_SECRET,
       rawgApiKey: Config.RAWG_API_KEY,

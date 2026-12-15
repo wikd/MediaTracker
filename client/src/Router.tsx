@@ -72,13 +72,13 @@ export const MyRouter: FunctionComponent = () => {
                 element={<ItemsPage key="/books" mediaType="book" />}
               />
               <Route
-                path="/audiobooks"
-                element={<ItemsPage key="/audiobooks" mediaType="audiobook" />}
+                path="/anime"
+                element={<ItemsPage key="/anime" mediaType="anime" />}
               />
 
               <Route
                 path="/upcoming"
-                element={<UpcomingPage key="/audiobooks" />}
+                element={<UpcomingPage key="/upcoming" />}
               />
               <Route
                 path="/watchlist"

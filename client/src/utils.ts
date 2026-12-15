@@ -50,9 +50,6 @@ export const getPosterHeight = (args: {
     case 'video_game':
       return posterWidth / 0.75;
 
-    case 'audiobook':
-      return posterWidth;
-
     case 'book':
     case 'tv':
     case 'movie':
@@ -84,10 +81,10 @@ export const isSeason = (
   return !('episodeNumber' in value) && 'seasonNumber' in value;
 };
 
-export const isAudiobook = (mediaItem?: MediaItemItemsResponse | MediaType) => {
+export const isAnime = (mediaItem?: MediaItemItemsResponse | MediaType) => {
   return typeof mediaItem === 'string'
-    ? mediaItem === 'audiobook'
-    : mediaItem?.mediaType === 'audiobook';
+    ? mediaItem === 'anime'
+    : mediaItem?.mediaType === 'anime';
 };
 
 export const isBook = (mediaItem?: MediaItemItemsResponse | MediaType) => {
@@ -139,7 +136,7 @@ export const reverseMap = <Keys extends string, Values extends string>(
 };
 
 export const canMetadataBeUpdated = (mediaItem: MediaItemItemsResponse) => {
-  return ['igdb', 'tmdb', 'openlibrary', 'audible'].includes(
+  return ['igdb', 'tmdb', 'openlibrary', 'rawg', 'anilist'].includes(
     mediaItem.source?.toLowerCase()
   );
 };
@@ -149,7 +146,7 @@ export const listDescription = (list?: {
   isWatchlist: boolean;
 }) => {
   return list?.isWatchlist
-    ? t`Movies, shows, seasons, episodes, books, audiobooks and video games I plan to watch/read/listen/play`
+    ? t`Movies, shows, seasons, episodes, anime, books and video games I plan to watch/read/play`
     : list?.description;
 };
 

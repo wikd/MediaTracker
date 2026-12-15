@@ -90,7 +90,7 @@ export class ProgressController {
       id: {
         imdbId?: string;
         tmdbId?: number;
-        audibleId?: string;
+        anilistId?: number;
         igdbId?: number;
       };
       seasonNumber?: number;

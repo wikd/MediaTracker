@@ -2,7 +2,6 @@ export type Configuration = {
   id?: number;
   enableRegistration: boolean;
   tmdbLang?: TmdbLang;
-  audibleLang?: AudibleCountryCode;
   serverLang?: ServerLang;
   igdbClientId?: string;
   igdbClientSecret?: string;
@@ -10,18 +9,6 @@ export type Configuration = {
 };
 
 export type ServerLang = 'da' | 'de' | 'en' | 'es' | 'fr' | 'ko' | 'pt';
-
-export type AudibleCountryCode =
-  | 'au'
-  | 'ca'
-  | 'de'
-  | 'es'
-  | 'fr'
-  | 'in'
-  | 'it'
-  | 'uk'
-  | 'us'
-  | 'jp';
 
 export type TmdbLang =
   | 'om'
@@ -165,18 +152,6 @@ export type TmdbLang =
   | 'zu';
 
 export const serverLang = ['da', 'de', 'en', 'es', 'fr', 'ko', 'pt'];
-export const audibleLang = [
-  'au',
-  'ca',
-  'de',
-  'es',
-  'fr',
-  'in',
-  'it',
-  'uk',
-  'us',
-  'jp',
-];
 export const tmdbLang = [
   'om',
   'ab',
