@@ -213,6 +213,40 @@ Media types are now `movie`, `tv`, `anime`, `video_game`, `book`
   (checked entity, details query, client). Adding it would need TMDB
   credits fetching + storage server-side; possible future pass.
 
+## Similar strip on details page (2026-12-15)
+
+- New endpoint `GET /api/details/:mediaItemId/similar` returns up to 20
+  similar items in the same shape as search results
+  (`MediaItemItemsResponse[]`). Results are merged with existing
+  library items exactly like search (`mergeSearchResultWithExistingItems`),
+  so every card has a local id, links to its details page, and carries
+  the user's seen/watchlist/rating state. Provider failures return `[]`
+  (logged server-side), never a 500.
+- `MetadataProvider.similar()` added (default: empty). Implementations:
+  TMDB movie/TV `/similar`; AniList recommendations (RATING_DESC,
+  anime only, self filtered); RAWG `/games/{id}/suggested` (empty when
+  no RAWG key); IGDB `similar_games` (empty without Twitch credentials,
+  ordering preserved); OpenLibrary has no recommendations API, so books
+  approximate via a subject search on the work's first subject (empty
+  when the work has no subjects). Items missing the provider's external
+  id return empty without a request.
+- Caching: merged item ids cached in memory per media item for 6 hours
+  in the controller, so details-page views don't hammer providers;
+  tracking state is still read fresh per request. Client react-query
+  staleTime 1 hour.
+- Client: strip at the very bottom of Details for all media types,
+  heading per type ("Similar movies/shows/anime/games/books"),
+  horizontally scrollable poster cards reusing `GridItem` (details link,
+  watchlist/mark-as-seen add buttons, seen check + watchlist bookmark
+  for already-tracked items). Subtle loading text; strip hides itself
+  on error or zero results.
+- Tests: `__tests__/metadata/provider/similar.test.ts` (10 tests, mocked
+  HTTP, all providers incl. no-key/no-id fallbacks). Server suite
+  236/236 (53 suites; baseline 226/226), client webpack build clean
+  apart from bundle-size warnings. Routes/OpenAPI regenerated via
+  `build:routes`; lingui extract also picked up previously unextracted
+  strings from the anime/hero passes.
+
 ## Remaining
 
 - [ ] Docker image publishing via GitHub Actions (build is slow: libvips

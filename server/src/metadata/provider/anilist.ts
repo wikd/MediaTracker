@@ -1,6 +1,10 @@
 import axios from 'axios';
 
-import { ExternalIds, MediaItemForProvider } from 'src/entity/mediaItem';
+import {
+  ExternalIds,
+  MediaItemBase,
+  MediaItemForProvider,
+} from 'src/entity/mediaItem';
 import { MetadataProvider } from 'src/metadata/metadataProvider';
 import { RequestQueue } from 'src/requestQueue';
 
@@ -36,6 +40,29 @@ export class AniList extends MetadataProvider {
     return result?.data?.Media
       ? this.mapAnime(result.data.Media, false)
       : null;
+  }
+
+  async similar(mediaItem: MediaItemBase): Promise<MediaItemForProvider[]> {
+    if (!mediaItem.anilistId) {
+      return [];
+    }
+
+    const result = await this.query<RecommendationsResponse>(
+      recommendationsQuery,
+      {
+        id: mediaItem.anilistId,
+      }
+    );
+
+    return (
+      result?.data?.Media?.recommendations?.nodes
+        ?.map((node) => node.mediaRecommendation)
+        .filter(
+          (item) =>
+            item && item.id !== mediaItem.anilistId && item.type === 'ANIME'
+        )
+        .map((item) => this.mapAnime(item, true)) || []
+    );
   }
 
   private mapAnime(
@@ -131,6 +158,21 @@ const detailsQuery = `
   }
 `;
 
+const recommendationsQuery = `
+  query ($id: Int) {
+    Media(id: $id, type: ANIME) {
+      recommendations(sort: RATING_DESC, perPage: 20) {
+        nodes {
+          mediaRecommendation {
+            type
+            ${mediaFields}
+          }
+        }
+      }
+    }
+  }
+`;
+
 const stripHtml = (html?: string): string => {
   return html
     ?.replace(/<br\s*\/?>/gi, '\n')
@@ -150,6 +192,18 @@ interface SearchResponse {
 interface DetailsResponse {
   data?: {
     Media?: AniListMedia;
+  };
+}
+
+interface RecommendationsResponse {
+  data?: {
+    Media?: {
+      recommendations?: {
+        nodes?: {
+          mediaRecommendation?: AniListMedia & { type?: string };
+        }[];
+      };
+    };
   };
 }
 

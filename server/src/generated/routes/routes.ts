@@ -349,6 +349,18 @@ router.get(
   _MediaItemController.updateMetadata
 );
 router.get(
+  '/api/details/:mediaItemId/similar',
+  validatorHandler({
+    pathParamsSchema: {
+      type: 'object',
+      properties: { mediaItemId: { type: 'number' } },
+      required: ['mediaItemId'],
+      nullable: false,
+    },
+  }),
+  _MediaItemController.similar
+);
+router.get(
   '/api/items/paginated',
   validatorHandler({
     requestQuerySchema: {
@@ -359,6 +371,7 @@ router.get(
             {
               type: 'object',
               properties: {
+                page: { type: ['number', 'null'] },
                 orderBy: {
                   oneOf: [
                     { $ref: '#/definitions/MediaItemOrderBy' },
@@ -379,7 +392,6 @@ router.get(
                 onlyWithUserRating: { type: ['boolean', 'null'] },
                 onlyWithoutUserRating: { type: ['boolean', 'null'] },
                 onlyWithProgress: { type: ['boolean', 'null'] },
-                page: { type: ['number', 'null'] },
               },
             },
             {
@@ -680,9 +692,9 @@ router.put(
       properties: {
         mediaItemId: { type: 'number' },
         episodeId: { type: ['number', 'null'] },
-        progress: { type: ['number', 'null'] },
         date: { type: 'number' },
         duration: { type: ['number', 'null'] },
+        progress: { type: ['number', 'null'] },
         action: { enum: ['paused', 'playing', null], type: 'string' },
         device: { type: ['string', 'null'] },
       },

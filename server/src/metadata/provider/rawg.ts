@@ -1,6 +1,10 @@
 import axios from 'axios';
 
-import { ExternalIds, MediaItemForProvider } from 'src/entity/mediaItem';
+import {
+  ExternalIds,
+  MediaItemBase,
+  MediaItemForProvider,
+} from 'src/entity/mediaItem';
 import { MetadataProvider } from 'src/metadata/metadataProvider';
 import { GlobalConfiguration } from 'src/repository/globalSettings';
 import { RequestQueue } from 'src/requestQueue';
@@ -32,6 +36,25 @@ export class RAWG extends MetadataProvider {
     const result = await this.get<Game>(`games/${mediaItem.rawgId}`);
 
     return result ? this.mapGame(result, false) : null;
+  }
+
+  async similar(mediaItem: MediaItemBase): Promise<MediaItemForProvider[]> {
+    if (!mediaItem.rawgId || !GlobalConfiguration.configuration.rawgApiKey) {
+      return [];
+    }
+
+    const result = await this.get<SearchResponse>(
+      `games/${mediaItem.rawgId}/suggested`,
+      {
+        page_size: 20,
+      }
+    );
+
+    return (
+      result?.results
+        ?.filter((item) => item.id !== mediaItem.rawgId)
+        .map((item) => this.mapGame(item, true)) || []
+    );
   }
 
   private mapGame(

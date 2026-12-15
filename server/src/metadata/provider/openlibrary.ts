@@ -1,6 +1,25 @@
 import axios from 'axios';
-import { MediaItemForProvider } from 'src/entity/mediaItem';
+import {
+  MediaItemBase,
+  MediaItemForProvider,
+} from 'src/entity/mediaItem';
 import { MetadataProvider } from 'src/metadata/metadataProvider';
+
+const searchFields = [
+  'key',
+  'type',
+  'title',
+  'first_publish_year',
+  'number_of_pages_median',
+  'lending_edition_s',
+  'edition_key',
+  'last_modified_i',
+  'first_sentence',
+  'language',
+  'edition_count',
+  'cover_i',
+  'author_name',
+].join(',');
 
 export class OpenLibrary extends MetadataProvider {
   readonly name = 'openlibrary';
@@ -10,41 +29,63 @@ export class OpenLibrary extends MetadataProvider {
     const res = await axios.get('http://openlibrary.org/search.json', {
       params: {
         q: query,
-        fields: [
-          'key',
-          'type',
-          'title',
-          'first_publish_year',
-          'number_of_pages_median',
-          'lending_edition_s',
-          'edition_key',
-          'last_modified_i',
-          'first_sentence',
-          'language',
-          'edition_count',
-          'cover_i',
-          'author_name',
-        ].join(','),
+        fields: searchFields,
         type: 'work',
         limit: 20,
       },
     });
     const result = res.data as SearchResponse;
 
-    return result.docs?.map((doc) => {
-      return {
-        mediaType: this.mediaType,
-        source: this.name,
-        title: doc.title,
-        externalPosterUrl: doc.cover_i
-          ? `https://covers.openlibrary.org/b/id/${doc.cover_i}.jpg`
-          : undefined,
-        releaseDate: doc.first_publish_year?.toString(),
-        numberOfPages: doc.number_of_pages_median,
-        authors: doc.author_name,
-        openlibraryId: doc.key,
-      };
+    return result.docs?.map((doc) => this.mapDoc(doc));
+  }
+
+  private mapDoc(doc: Document): MediaItemForProvider {
+    return {
+      mediaType: this.mediaType,
+      source: this.name,
+      title: doc.title,
+      externalPosterUrl: doc.cover_i
+        ? `https://covers.openlibrary.org/b/id/${doc.cover_i}.jpg`
+        : undefined,
+      releaseDate: doc.first_publish_year?.toString(),
+      numberOfPages: doc.number_of_pages_median,
+      authors: doc.author_name,
+      openlibraryId: doc.key,
+    };
+  }
+
+  /**
+   * OpenLibrary has no recommendations endpoint; approximate with a
+   * subject search using the work's first listed subject. Books
+   * without subjects (or without an OpenLibrary id) return empty.
+   */
+  async similar(mediaItem: MediaItemBase): Promise<MediaItemForProvider[]> {
+    if (!mediaItem.openlibraryId) {
+      return [];
+    }
+
+    const details = await axios.get<DetailsResponse>(
+      `https://openlibrary.org${mediaItem.openlibraryId}.json`
+    );
+    const subject = details.data.subjects?.[0];
+
+    if (!subject) {
+      return [];
+    }
+
+    const res = await axios.get('http://openlibrary.org/search.json', {
+      params: {
+        q: `subject:"${subject}"`,
+        fields: searchFields,
+        type: 'work',
+        limit: 20,
+      },
     });
+    const result = res.data as SearchResponse;
+
+    return (result.docs || [])
+      .filter((doc) => doc.key !== mediaItem.openlibraryId)
+      .map((doc) => this.mapDoc(doc));
   }
 
   async details(args: {

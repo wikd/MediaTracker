@@ -303,6 +303,39 @@
         }
       }
     },
+    "/api/details/{mediaItemId}/similar": {
+      "get": {
+        "tags": [
+          "MediaItem"
+        ],
+        "operationId": "similar",
+        "parameters": [
+          {
+            "name": "mediaItemId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "number"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/MediaItemItemsResponse"
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/items/paginated": {
       "get": {
         "description": "Get items",
@@ -311,6 +344,15 @@
         ],
         "operationId": "paginated",
         "parameters": [
+          {
+            "name": "page",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "number",
+              "nullable": true
+            }
+          },
           {
             "name": "orderBy",
             "in": "query",
@@ -406,15 +448,6 @@
             "required": false,
             "schema": {
               "type": "boolean",
-              "nullable": true
-            }
-          },
-          {
-            "name": "page",
-            "in": "query",
-            "required": false,
-            "schema": {
-              "type": "number",
               "nullable": true
             }
           },
@@ -1129,15 +1162,6 @@
             }
           },
           {
-            "name": "progress",
-            "in": "query",
-            "required": false,
-            "schema": {
-              "type": "number",
-              "nullable": true
-            }
-          },
-          {
             "name": "date",
             "in": "query",
             "required": true,
@@ -1147,6 +1171,15 @@
           },
           {
             "name": "duration",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "number",
+              "nullable": true
+            }
+          },
+          {
+            "name": "progress",
             "in": "query",
             "required": false,
             "schema": {
@@ -3650,6 +3683,10 @@
           {
             "type": "object",
             "properties": {
+              "page": {
+                "type": "number",
+                "nullable": true
+              },
               "orderBy": {
                 "allOf": [
                   {
@@ -3696,10 +3733,6 @@
               },
               "onlyWithProgress": {
                 "type": "boolean",
-                "nullable": true
-              },
-              "page": {
-                "type": "number",
                 "nullable": true
               }
             }

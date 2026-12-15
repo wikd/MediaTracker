@@ -2,7 +2,11 @@ import urljoin from 'url-join';
 import path from 'path';
 import axios from 'axios';
 
-import { MediaItemForProvider, ExternalIds } from 'src/entity/mediaItem';
+import {
+  MediaItemBase,
+  MediaItemForProvider,
+  ExternalIds,
+} from 'src/entity/mediaItem';
 import { MetadataProvider } from 'src/metadata/metadataProvider';
 import { GlobalConfiguration } from 'src/repository/globalSettings';
 
@@ -88,6 +92,27 @@ export class TMDbMovie extends TMDb {
     movie.needsDetails = false;
 
     return movie;
+  }
+
+  async similar(mediaItem: MediaItemBase): Promise<MediaItemForProvider[]> {
+    if (!mediaItem.tmdbId) {
+      return [];
+    }
+
+    const res = await axios.get<TMDbApi.MovieSearchResponse>(
+      `https://api.themoviedb.org/3/movie/${mediaItem.tmdbId}/similar`,
+      {
+        params: {
+          api_key: TMDB_API_KEY,
+          language: GlobalConfiguration.configuration.tmdbLang,
+        },
+      }
+    );
+
+    return (res.data.results || []).map((item) => ({
+      ...this.mapMovie(item),
+      needsDetails: true,
+    }));
   }
 
   async findByImdbId(imdbId: string): Promise<MediaItemForProvider> {
@@ -185,6 +210,27 @@ export class TMDbTv extends TMDb {
     tvShow.needsDetails = false;
 
     return tvShow;
+  }
+
+  async similar(mediaItem: MediaItemBase): Promise<MediaItemForProvider[]> {
+    if (!mediaItem.tmdbId) {
+      return [];
+    }
+
+    const res = await axios.get<TMDbApi.TvSearchResponse>(
+      `https://api.themoviedb.org/3/tv/${mediaItem.tmdbId}/similar`,
+      {
+        params: {
+          api_key: TMDB_API_KEY,
+          language: GlobalConfiguration.configuration.tmdbLang,
+        },
+      }
+    );
+
+    return (res.data.results || []).map((item) => ({
+      ...this.mapTvShow(item),
+      needsDetails: true,
+    }));
   }
 
   async findByImdbId(imdbId: string): Promise<MediaItemForProvider> {

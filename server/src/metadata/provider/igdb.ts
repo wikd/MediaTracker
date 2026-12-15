@@ -1,7 +1,11 @@
 import urljoin from 'url-join';
 import axios from 'axios';
 
-import { ExternalIds, MediaItemForProvider } from 'src/entity/mediaItem';
+import {
+  ExternalIds,
+  MediaItemBase,
+  MediaItemForProvider,
+} from 'src/entity/mediaItem';
 import { RequestQueue } from 'src/requestQueue';
 import { MetadataProvider } from 'src/metadata/metadataProvider';
 import { GlobalConfiguration } from 'src/repository/globalSettings';
@@ -27,6 +31,46 @@ export class IGDB extends MetadataProvider {
   async details(mediaItem: ExternalIds): Promise<MediaItemForProvider> {
     const result = await this.game(mediaItem.igdbId);
     return result ? this.mapGame(result) : null;
+  }
+
+  async similar(mediaItem: MediaItemBase): Promise<MediaItemForProvider[]> {
+    const configuration = GlobalConfiguration.configuration;
+
+    if (
+      !mediaItem.igdbId ||
+      !configuration.igdbClientId ||
+      !configuration.igdbClientSecret
+    ) {
+      return [];
+    }
+
+    const res = (await this.get(
+      'games',
+      `fields similar_games;
+      where id = ${mediaItem.igdbId};`
+    )) as Game[];
+
+    const similarIds = (res?.[0]?.similar_games || [])
+      .filter((id) => id !== mediaItem.igdbId)
+      .slice(0, 20);
+
+    if (similarIds.length === 0) {
+      return [];
+    }
+
+    const games = (await this.get(
+      'games',
+      `fields ${gameFields};
+      where id = (${similarIds.join(',')}) & version_parent = null;
+      limit 20;`
+    )) as Game[];
+
+    // Keep IGDB's similar_games ordering
+    const byId = new Map((games || []).map((game) => [game.id, game]));
+    return similarIds
+      .map((id) => byId.get(id))
+      .filter(Boolean)
+      .map((game) => this.mapGame(game));
   }
 
   private mapGame(searchResult: Game): MediaItemForProvider {
@@ -57,20 +101,7 @@ export class IGDB extends MetadataProvider {
   private async game(gameId: number) {
     const res = (await this.get(
       'games',
-      `fields 
-        name,
-        first_release_date,
-        summary,
-        cover.image_id, 
-        involved_companies.company.name, 
-        involved_companies.developer, 
-        platforms.name, 
-        platforms.platform_logo.id, 
-        genres.name, 
-        platforms.id,
-        release_dates.date,
-        release_dates.platform,
-        websites.url; 
+      `fields ${gameFields}; 
       where id = ${gameId} & version_parent = null;`
     )) as Game[];
     if (res?.length > 0) {
@@ -81,20 +112,7 @@ export class IGDB extends MetadataProvider {
   private async searchGames(query: string) {
     return (await this.get(
       'games',
-      `fields 
-        name,
-        first_release_date,
-        summary,
-        cover.image_id, 
-        involved_companies.company.name, 
-        involved_companies.developer, 
-        platforms.name, 
-        platforms.platform_logo.id, 
-        genres.name, 
-        platforms.id,
-        release_dates.date,
-        release_dates.platform,
-        websites.url; 
+      `fields ${gameFields}; 
       search "${query}"; 
       where version_parent = null; 
       limit 50;`
@@ -146,6 +164,21 @@ export class IGDB extends MetadataProvider {
     timeBetweenRequests: 250,
   });
 }
+
+const gameFields = `
+        name,
+        first_release_date,
+        summary,
+        cover.image_id,
+        involved_companies.company.name,
+        involved_companies.developer,
+        platforms.name,
+        platforms.platform_logo.id,
+        genres.name,
+        platforms.id,
+        release_dates.date,
+        release_dates.platform,
+        websites.url`;
 
 interface Token {
   access_token: string;

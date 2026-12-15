@@ -1,4 +1,8 @@
-import { MediaItemForProvider, MediaType } from 'src/entity/mediaItem';
+import {
+  MediaItemBase,
+  MediaItemForProvider,
+  MediaType,
+} from 'src/entity/mediaItem';
 import { AniList } from 'src/metadata/provider/anilist';
 import { IGDB } from 'src/metadata/provider/igdb';
 import { OpenLibrary } from 'src/metadata/provider/openlibrary';
@@ -58,6 +62,13 @@ class MetadataProviders {
     mediaItem: MediaItemForProvider
   ): Promise<MediaItemForProvider> | null {
     return this.get(mediaItem.mediaType, mediaItem.source)?.details(mediaItem);
+  }
+
+  public async similar(
+    mediaItem: MediaItemBase
+  ): Promise<MediaItemForProvider[]> {
+    const provider = this.get(mediaItem.mediaType, mediaItem.source);
+    return provider ? provider.similar(mediaItem) : [];
   }
 }
 

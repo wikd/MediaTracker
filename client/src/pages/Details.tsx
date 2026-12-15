@@ -31,10 +31,12 @@ import {
   addToWatchlist,
   removeFromWatchlist,
   useDetails,
+  useSimilar,
   useUpdateMetadata,
 } from 'src/api/details';
 import { FormatDuration, RelativeTime } from 'src/components/date';
 import { Poster } from 'src/components/Poster';
+import { GridItem } from 'src/components/GridItem';
 import { Modal } from 'src/components/Modal';
 import { useOtherUser } from 'src/api/user';
 import { SetProgressComponent } from 'src/components/SetProgress';
@@ -204,6 +206,65 @@ const Panel: FunctionComponent<{ title: ReactNode; children: ReactNode }> = (
     {props.children}
   </div>
 );
+
+
+/** Horizontally scrollable strip of similar items from the item's
+ * metadata provider. Cards reuse GridItem, so they link to the
+ * item's details page and offer the usual watchlist / mark-as-seen
+ * add flow; already-tracked items show their seen check / watchlist
+ * bookmark. Hidden entirely when there are no results or the lookup
+ * fails, so it can never break the details page. */
+const SimilarStrip: FunctionComponent<{
+  mediaItem: MediaItemDetailsResponse;
+}> = (props) => {
+  const { mediaItem } = props;
+  const { items, isLoading, error } = useSimilar(mediaItem.id);
+
+  if (error || (!isLoading && (!items || items.length === 0))) {
+    return <></>;
+  }
+
+  const heading = isMovie(mediaItem) ? (
+    <Trans>Similar movies</Trans>
+  ) : isTvShow(mediaItem) ? (
+    <Trans>Similar shows</Trans>
+  ) : isAnime(mediaItem) ? (
+    <Trans>Similar anime</Trans>
+  ) : isVideoGame(mediaItem) ? (
+    <Trans>Similar games</Trans>
+  ) : (
+    <Trans>Similar books</Trans>
+  );
+
+  return (
+    <div className="px-4 mt-10 sm:px-6">
+      <h2 className="mb-3 text-lg font-semibold">{heading}</h2>
+      {isLoading ? (
+        <div className="text-sm opacity-60">
+          <Trans>Loading</Trans>…
+        </div>
+      ) : (
+        <div className="flex gap-4 pb-2 overflow-x-auto">
+          {items.map((item) => (
+            <div key={item.id} className="w-32 shrink-0 sm:w-36">
+              <GridItem
+                mediaItem={item}
+                appearance={{
+                  topBar: {
+                    showOnWatchlistIcon: true,
+                    showUnwatchedEpisodesCount: true,
+                  },
+                  showRating: true,
+                  showAddToWatchlistAndMarkAsSeenButtons: true,
+                }}
+              />
+            </div>
+          ))}
+        </div>
+      )}
+    </div>
+  );
+};
 
 export const DetailsPage: FunctionComponent = () => {
   const { mediaItemId } = useParams();
@@ -637,6 +698,8 @@ export const DetailsPage: FunctionComponent = () => {
           </div>
         )}
       </div>
+
+      <SimilarStrip mediaItem={mediaItem} />
     </div>
   );
 };

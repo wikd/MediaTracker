@@ -29,6 +29,24 @@ export const useDetails = (mediaItemId: number) => {
   };
 };
 
+export const useSimilar = (mediaItemId: number) => {
+  const { isLoading, error, data } = useQuery(
+    ['similar', mediaItemId],
+    () => mediaTrackerApi.details.similar(mediaItemId),
+    {
+      // Similar items change slowly; the server caches too
+      staleTime: 60 * 60 * 1000,
+      retry: false,
+    }
+  );
+
+  return {
+    isLoading: isLoading,
+    error: error,
+    items: data,
+  };
+};
+
 export const useUpdateMetadata = (mediaItemId: number) => {
   const mutation = useMutation(
     () => mediaTrackerApi.details.updateMetadata(mediaItemId),
