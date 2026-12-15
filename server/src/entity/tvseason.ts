@@ -5,7 +5,7 @@ export type TvSeason = {
   id?: number;
   description?: string;
   numberOfEpisodes?: number;
-  externalPosterUrl?: string;
+  externalPosterUrl?: string | null;
   posterId?: string;
   releaseDate?: string;
   tvShowId?: number;

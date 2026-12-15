@@ -26,8 +26,8 @@ export type MediaItemBase = ExternalIds & {
   platform?: string[];
   title: string;
   originalTitle?: string;
-  externalPosterUrl?: string;
-  externalBackdropUrl?: string;
+  externalPosterUrl?: string | null;
+  externalBackdropUrl?: string | null;
   posterId?: string;
   backdropId?: string;
   tmdbRating?: number;

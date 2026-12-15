@@ -247,6 +247,31 @@ Media types are now `movie`, `tv`, `anime`, `video_game`, `book`
   `build:routes`; lingui extract also picked up previously unextracted
   strings from the anime/hero passes.
 
+## Lint job fixed (2026-12-15)
+
+- Root cause: the date-fns 2→4 bump left server TypeScript at 4.9.5,
+  which cannot resolve date-fns v4's type declarations (they re-export
+  via `./add.ts`-style paths), so every date-fns import errored with
+  "has no exported member" (parseISO/addHours/subHours/milliseconds/…)
+  in `tsc --noEmit`. Runtime (Babel) and tests were unaffected.
+- Fix: server `typescript` ^4.9.5 → ^5.5.4 (lock resolves 5.9.3).
+  `@lingui/cli` 3.x declares a peer range of typescript 2||3||4, which
+  would fail `npm install`, so `server/package.json` carries an
+  `overrides` entry pinning @lingui/cli's typescript peer to the
+  project's version. Lingui extract/compile verified working under
+  TS 5.9.3; no lingui major upgrade needed.
+- `Duration` was a date-fns v2 global type; `src/utils.ts` now imports
+  it explicitly (`import type { Duration } from 'date-fns'`).
+- Two test-typing fixes surfaced by the newer compiler: the historical
+  configuration-migration test no longer types its update with the
+  current `Configuration` entity (audibleLang column is gone from it),
+  and `externalPosterUrl`/`externalBackdropUrl` are typed
+  `string | null` (providers already assign null), with an explicit
+  annotation in one repository test.
+- Verified by replicating the CI Lint job: root `npm run build`
+  (server + client) then root `npm run lint` (client eslint+tsc, then
+  server eslint+tsc) — all pass. Server suite 236/236.
+
 ## Remaining
 
 - [ ] Docker image publishing via GitHub Actions (build is slow: libvips

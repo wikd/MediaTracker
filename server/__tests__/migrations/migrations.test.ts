@@ -3,7 +3,6 @@ import { milliseconds } from 'date-fns';
 import { Config } from 'src/config';
 import { clearDatabase, randomNumericId } from '../__utils__/utils';
 import { Data, InitialData } from '__tests__/__utils__/data';
-import { Configuration } from 'src/entity/configuration';
 import { MediaItemBase } from 'src/entity/mediaItem';
 import { Database } from 'src/dbconfig';
 import { randomSlugId, toSlug } from 'src/slug';
@@ -88,7 +87,9 @@ describe('migrations', () => {
       directory: Config.MIGRATIONS_DIRECTORY,
     });
 
-    await Database.knex<Configuration>('configuration').update({
+    // Historical schema at this migration: configuration still has the
+    // audibleLang/serverLang/tmdbLang columns, so no entity generic here.
+    await Database.knex('configuration').update({
       audibleLang: 'us',
       serverLang: 'en',
       tmdbLang: 'en',

@@ -1,5 +1,6 @@
 import axios from 'axios';
 import { add } from 'date-fns';
+import type { Duration } from 'date-fns';
 import { ensureDir, pathExists, rm } from 'fs-extra';
 import { customAlphabet } from 'nanoid';
 import path from 'path';
