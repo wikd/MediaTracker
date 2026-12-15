@@ -40,7 +40,7 @@ const PosterCss: FunctionComponent<{
           onLoad={() => setImageLoaded(true)}
           onError={() => setImageLoaded(false)}
           className={clsx(
-            'w-full h-full transition-all duration-300 rounded',
+            'w-full h-full transition-all duration-300 rounded-xl',
             imageLoaded ? 'opacity-100' : 'opacity-0 blur-2xl'
           )}
         />
@@ -68,8 +68,8 @@ const PosterCss: FunctionComponent<{
       >
         <div
           className={clsx(
-            'relative w-full h-full transition-shadow duration-100 rounded shadow-md overflow-clip shadow-black ',
-            href && 'hover:shadow-black hover:shadow-lg',
+            'relative w-full h-full transition-all duration-200 rounded-xl border border-transparent dark:border-surface-border shadow-md overflow-clip shadow-black/60',
+            href && 'hover:shadow-black hover:shadow-xl hover:-translate-y-0.5',
             tailwindcssAspectRatioForMediaType(itemMediaType)
           )}
         >

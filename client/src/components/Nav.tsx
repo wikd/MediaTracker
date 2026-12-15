@@ -48,7 +48,7 @@ export const NavComponent: FunctionComponent = () => {
                     <NavLink
                       to={route.path}
                       className={({ isActive }) =>
-                        clsx(isActive && 'underline')
+                        clsx(isActive && 'underline underline-offset-4 decoration-2')
                       }
                     >
                       {route.name}
@@ -163,7 +163,7 @@ const SideBar: FunctionComponent<{
 
               <animated.div
                 style={transitionStyles}
-                className="fixed top-0 right-0 z-50 p-4 pr-10 overflow-hidden bg-red-100 dark:bg-gray-700 -bottom-full"
+                className="fixed top-0 right-0 z-50 p-4 pr-10 overflow-hidden border-l border-transparent dark:border-surface-border bg-red-100 dark:bg-surface -bottom-full"
               >
                 <div className="flex flex-col md:flex-row">
                   {routes.map((route) => (

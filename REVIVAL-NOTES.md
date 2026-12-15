@@ -78,6 +78,23 @@ provider whose free API key only needs an email signup.
 - Without a key, RAWG search throws a clear "RAWG API key is not
   configured" error instead of failing obscurely.
 
+## Dark UI restyle (clean minimal neutral)
+
+Daniel picked mockup C: near-black neutral background `#101012`,
+surface `#17181a`, border `#26272a`, text `#f2f2f2`, white/near-white
+accents only (no neon). CSS/Tailwind-level only:
+
+- `dark.css`: palette, heading hierarchy, neutral focus rings,
+  selection color, slim neutral scrollbar.
+- `tailwind.config.js`: `ink`/`surface` colors; dark links and
+  `.btn-blue` now neutral white instead of blue; buttons slightly
+  larger with 8px radius.
+- Poster cards: 12px radius, subtle dark border, gentle hover lift.
+- Grid: wider item/page margins for breathing room; progress bars
+  neutral (`#e8e8e8` on `#26272a`); modal/menu/nav drawer on surface
+  color with border; rating badge dark translucent.
+- Light theme untouched. Client builds clean (webpack, warnings only).
+
 ## Remaining
 
 - [ ] Docker image publishing via GitHub Actions (build is slow: libvips

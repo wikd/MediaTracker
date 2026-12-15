@@ -1,13 +1,57 @@
+/* Clean minimal neutral dark theme.
+   Background #101012, surface #17181a, border #26272a,
+   text #f2f2f2, accents white/near-white only. */
+
 body {
-  @apply dark:bg-neutral-700 dark:text-white;
+  @apply dark:bg-[#101012] dark:text-[#f2f2f2];
 }
 
 div {
-  @apply dark:text-white;
+  @apply dark:text-[#f2f2f2];
 }
 
 input,
 textarea,
 select {
-  @apply dark:bg-[#11191f] dark:text-white;
+  @apply dark:bg-[#17181a] dark:text-[#f2f2f2] dark:border-[#26272a];
+}
+
+/* Typography hierarchy */
+.dark h1,
+.dark h2,
+.dark h3 {
+  font-weight: 600;
+  letter-spacing: 0.02em;
+}
+
+/* Neutral focus rings */
+.dark :focus-visible {
+  outline: 2px solid #e8e8e8;
+  outline-offset: 2px;
+}
+
+/* Text selection */
+.dark ::selection {
+  background: #e8e8e8;
+  color: #101012;
+}
+
+/* Slim neutral scrollbar */
+.dark ::-webkit-scrollbar {
+  width: 10px;
+  height: 10px;
+}
+
+.dark ::-webkit-scrollbar-track {
+  background: #101012;
+}
+
+.dark ::-webkit-scrollbar-thumb {
+  background: #26272a;
+  border-radius: 5px;
+  border: 2px solid #101012;
+}
+
+.dark ::-webkit-scrollbar-thumb:hover {
+  background: #3a3b3f;
 }

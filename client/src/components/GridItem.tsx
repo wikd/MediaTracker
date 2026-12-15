@@ -202,7 +202,7 @@ export const GridItem: FunctionComponent<{
           </div>
 
           {/* Title */}
-          <div className="overflow-hidden text-lg overflow-ellipsis whitespace-nowrap">
+          <div className="overflow-hidden text-lg font-medium tracking-wide overflow-ellipsis whitespace-nowrap">
             {season && formatSeasonNumber(season) + ' '}
             {episode && formatEpisodeNumber(episode) + ' '}
             {mediaItem.title}
@@ -210,9 +210,9 @@ export const GridItem: FunctionComponent<{
 
           {hasProgress(mediaItem) && (
             <>
-              <div className="w-full h-2 mt-1 rounded bg-slate-300">
+              <div className="w-full h-1.5 mt-2 rounded-full bg-slate-300 dark:bg-surface-border">
                 <div
-                  className="h-full rounded bg-slate-900"
+                  className="h-full rounded-full bg-slate-900 dark:bg-[#e8e8e8]"
                   style={{ width: `${mediaItem.progress * 100}%` }}
                 />
               </div>

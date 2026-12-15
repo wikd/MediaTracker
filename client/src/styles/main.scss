@@ -49,8 +49,8 @@ textarea {
   padding: 4px;
 }
 
-$horizontalMargin: 10px;
-$pageHorizontalMargin: 15px;
+$horizontalMargin: 14px;
+$pageHorizontalMargin: 20px;
 
 @mixin itemsGridContent($itemWidth, $i) {
   $totalItemWidth: $horizontalMargin * 2 + $itemWidth;

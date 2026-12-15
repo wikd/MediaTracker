@@ -207,7 +207,7 @@ export const BadgeRating: FunctionComponent<
         openModal={(openModal) => (
           <>
             <span
-              className="flex w-min px-0.5 bg-gray-400 rounded shadow-lg cursor-pointer text-lg relative text-black select-none"
+              className="flex w-min px-1 bg-black/70 backdrop-blur rounded-md shadow-lg cursor-pointer text-lg relative text-neutral-200 select-none"
               onClick={() => openModal()}
             >
               <span

@@ -129,7 +129,7 @@ export const Modal = <ReturnType,>(props: {
                         onPointerDown={onClick}
                       >
                         <animated.div style={transitionStyles}>
-                          <div className="m-2 rounded bg-zinc-100 dark:bg-gray-900">
+                          <div className="m-2 rounded-xl border border-transparent dark:border-surface-border bg-zinc-100 dark:bg-surface">
                             {props.children(closeModal)}
                           </div>
                         </animated.div>
