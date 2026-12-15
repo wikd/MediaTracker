@@ -193,6 +193,26 @@ Media types are now `movie`, `tv`, `anime`, `video_game`, `book`
   Server suite 224/224 (51 suites; baseline was 221/221), client webpack
   build clean apart from bundle-size warnings.
 
+## Details page hero layout (2026-12-15)
+
+- `client/src/pages/Details.tsx` reworked to a YamTrack-style layout for
+  **all** media types (movie, TV, anime, video_game, book): full-width
+  backdrop hero with gradient fade into the page background, poster
+  overlapping the hero's bottom-left, title + facts line (year,
+  runtime/episodes/seasons/pages, genres) + rating badge beside it,
+  two-column body (overview + existing action buttons | "Your tracking"
+  and "Details" panels), TV next/first-unwatched episode pointers below.
+  Columns stack on narrow screens.
+- Backdrop comes from the existing details API (`backdrop` field). Items
+  without one (common for books/games/anime) or with a broken image get a
+  plain gradient surface hero instead — same structure, no broken image.
+- No features removed: seen/watchlist/list/progress buttons, update
+  metadata, where-to-watch, external links, review, seen-history link all
+  preserved (rearranged only). Light theme kept via `dark:` variants.
+- Cast row skipped: no cast data exists anywhere in the server/API
+  (checked entity, details query, client). Adding it would need TMDB
+  credits fetching + storage server-side; possible future pass.
+
 ## Remaining
 
 - [ ] Docker image publishing via GitHub Actions (build is slow: libvips

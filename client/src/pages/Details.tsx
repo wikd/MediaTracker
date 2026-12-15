@@ -1,4 +1,4 @@
-import React, { FunctionComponent } from 'react';
+import React, { FunctionComponent, ReactNode, useState } from 'react';
 import { Link, useParams } from 'react-router-dom';
 import clsx from 'clsx';
 import { Plural, Trans } from '@lingui/macro';
@@ -68,25 +68,6 @@ const Review: FunctionComponent<{ userRating: UserRating }> = (props) => {
         </Trans>
       </div>
       <div className="">{userRating.review}</div>
-    </>
-  );
-};
-
-const RatingAndReview: FunctionComponent<{
-  userRating: UserRating;
-  mediaItem: MediaItemItemsResponse;
-  season?: TvSeason;
-  episode?: TvEpisode;
-}> = (props) => {
-  const { userRating, mediaItem, season, episode } = props;
-
-  return (
-    <>
-      <div className="mt-3">
-        <BadgeRating mediaItem={mediaItem} season={season} episode={episode} />
-      </div>
-
-      {userRating?.review && <Review userRating={userRating} />}
     </>
   );
 };
@@ -174,6 +155,56 @@ const ExternalLinks: FunctionComponent<{
   );
 };
 
+/** Full-width backdrop banner. Falls back to a plain gradient surface when
+ * the item has no backdrop (common for books/games/anime) or the image
+ * fails to load, so every media type gets the same hero structure. */
+const Hero: FunctionComponent<{ mediaItem: MediaItemDetailsResponse }> = (
+  props
+) => {
+  const { mediaItem } = props;
+  const [backdropFailed, setBackdropFailed] = useState(false);
+  const showBackdrop = Boolean(mediaItem.backdrop) && !backdropFailed;
+
+  return (
+    <div className="relative h-48 overflow-hidden border rounded-2xl sm:h-64 md:h-80 border-neutral-300 dark:border-surface-border bg-neutral-200 dark:bg-surface">
+      {showBackdrop ? (
+        <img
+          src={mediaItem.backdrop}
+          alt=""
+          draggable="false"
+          onError={() => setBackdropFailed(true)}
+          className="absolute inset-0 object-cover w-full h-full"
+        />
+      ) : (
+        <div className="absolute inset-0 bg-gradient-to-br from-neutral-300 via-neutral-200 to-neutral-100 dark:from-[#1e1f22] dark:via-surface dark:to-[#101012]" />
+      )}
+      {/* Fade into the page background */}
+      <div className="absolute inset-0 bg-gradient-to-t from-white via-white/20 to-transparent dark:from-[#101012] dark:via-[#101012]/20" />
+    </div>
+  );
+};
+
+const PanelRow: FunctionComponent<{
+  label: ReactNode;
+  children: ReactNode;
+}> = (props) => (
+  <div className="flex items-baseline justify-between gap-4 py-2 border-b border-neutral-200 dark:border-surface-border last:border-b-0">
+    <span className="text-sm opacity-60 shrink-0">{props.label}</span>
+    <span className="text-sm text-right">{props.children}</span>
+  </div>
+);
+
+const Panel: FunctionComponent<{ title: ReactNode; children: ReactNode }> = (
+  props
+) => (
+  <div className="p-4 border rounded-xl border-neutral-300 dark:border-surface-border dark:bg-surface bg-neutral-50">
+    <h3 className="mb-2 text-xs font-semibold tracking-widest uppercase opacity-60">
+      {props.title}
+    </h3>
+    {props.children}
+  </div>
+);
+
 export const DetailsPage: FunctionComponent = () => {
   const { mediaItemId } = useParams();
   const { mediaItem, isLoading, error } = useDetails(Number(mediaItemId));
@@ -190,313 +221,403 @@ export const DetailsPage: FunctionComponent = () => {
     return <>{error}</>;
   }
 
+  const releasedOrUndated =
+    hasBeenReleased(mediaItem) || !hasReleaseDate(mediaItem);
+
+  const facts: ReactNode[] = [];
+  if (mediaItem.releaseDate) {
+    facts.push(parseISO(mediaItem.releaseDate).getFullYear());
+  }
+  if (mediaItem.runtime > 0) {
+    facts.push(
+      <FormatDuration
+        key="runtime"
+        milliseconds={mediaItem.runtime * 60 * 1000}
+      />
+    );
+  }
+  if (isAnime(mediaItem) && mediaItem.numberOfEpisodes) {
+    facts.push(
+      <Plural
+        key="episodes"
+        value={mediaItem.numberOfEpisodes}
+        one="1 episode"
+        other="# episodes"
+      />
+    );
+  }
+  if (isTvShow(mediaItem) && mediaItem.numberOfSeasons) {
+    facts.push(
+      <Plural
+        key="seasons"
+        value={mediaItem.numberOfSeasons}
+        one="1 season"
+        other="# seasons"
+      />
+    );
+  }
+  if (isBook(mediaItem) && mediaItem.numberOfPages) {
+    facts.push(
+      <Plural
+        key="pages"
+        value={mediaItem.numberOfPages}
+        one="1 page"
+        other="# pages"
+      />
+    );
+  }
+  if (mediaItem.genres?.length > 0) {
+    facts.push([...mediaItem.genres].sort().join(', '));
+  }
+
+  const trackingStatus = hasBeenSeenAtLeastOnce(mediaItem)
+    ? isBook(mediaItem)
+      ? 'Read'
+      : isVideoGame(mediaItem)
+      ? 'Played'
+      : 'Watched'
+    : hasProgress(mediaItem)
+    ? 'In progress'
+    : isOnWatchlist(mediaItem)
+    ? 'On watchlist'
+    : null;
+
+  const detailRows: ReactNode[] = [];
+  if (mediaItem.totalRuntime > 0) {
+    detailRows.push(
+      <PanelRow key="totalRuntime" label={<Trans>Total runtime</Trans>}>
+        <FormatDuration milliseconds={mediaItem.totalRuntime * 60 * 1000} />
+      </PanelRow>
+    );
+  }
+  if (mediaItem.platform?.length > 0) {
+    detailRows.push(
+      <PanelRow
+        key="platform"
+        label={
+          <Plural
+            value={mediaItem.platform.length}
+            one="Platform"
+            other="platforms"
+          />
+        }
+      >
+        {[...mediaItem.platform].sort().join(', ')}
+      </PanelRow>
+    );
+  }
+  if (mediaItem.network) {
+    detailRows.push(
+      <PanelRow key="network" label={<Trans>Network</Trans>}>
+        {mediaItem.network}
+      </PanelRow>
+    );
+  }
+  if (mediaItem.status) {
+    detailRows.push(
+      <PanelRow key="status" label={<Trans>Status</Trans>}>
+        {mediaItem.status}
+      </PanelRow>
+    );
+  }
+  if (mediaItem.language) {
+    detailRows.push(
+      <PanelRow key="language" label={<Trans>Language</Trans>}>
+        {mediaItem.language}
+      </PanelRow>
+    );
+  }
+  if (mediaItem.authors?.length > 0) {
+    detailRows.push(
+      <PanelRow
+        key="authors"
+        label={
+          <Plural
+            value={mediaItem.authors.length}
+            one="Author"
+            other="Authors"
+          />
+        }
+      >
+        {[...mediaItem.authors].sort().join(', ')}
+      </PanelRow>
+    );
+  }
+  if (mediaItem.narrators?.length > 0) {
+    detailRows.push(
+      <PanelRow
+        key="narrators"
+        label={
+          <Plural
+            value={mediaItem.narrators.length}
+            one="Narrator"
+            other="Narrators"
+          />
+        }
+      >
+        {[...mediaItem.narrators].sort().join(', ')}
+      </PanelRow>
+    );
+  }
+  if (isTvShow(mediaItem)) {
+    if (mediaItem.numberOfEpisodes) {
+      detailRows.push(
+        <PanelRow key="episodes" label={<Trans>Episodes</Trans>}>
+          {mediaItem.numberOfEpisodes}
+        </PanelRow>
+      );
+    }
+    if (mediaItem.unseenEpisodesCount > 0) {
+      detailRows.push(
+        <PanelRow key="unseen" label={<Trans>Unseen episodes</Trans>}>
+          {mediaItem.unseenEpisodesCount}
+        </PanelRow>
+      );
+    }
+  }
+  detailRows.push(
+    <PanelRow key="source" label={<Trans>Source</Trans>}>
+      {mediaItem.source}
+    </PanelRow>
+  );
+
   return (
-    <div>
-      <div className="flex flex-col mt-2 mb-4 md:flex-row">
-        <div className="self-center w-64 shrink-0 md:self-start">
+    <div className="pb-8">
+      <Hero mediaItem={mediaItem} />
+
+      {/* Poster overlapping the hero, title/facts/rating beside it */}
+      <div className="relative flex gap-4 px-4 -mt-16 sm:gap-6 sm:px-6 sm:-mt-20 md:-mt-24">
+        <div className="w-28 shrink-0 sm:w-36 md:w-44">
           <Poster
             src={mediaItem.poster}
             mediaType={mediaItem.mediaType}
             itemMediaType={mediaItem.mediaType}
           />
         </div>
-        <div className="md:ml-4">
-          <div className="mt-2 text-4xl font-bold md:mt-0">
+        <div className="self-end min-w-0 pb-1">
+          <h1 className="text-2xl font-bold leading-tight break-words sm:text-3xl md:text-4xl">
             {mediaItem.title}
-          </div>
-
-          {mediaItem.releaseDate && (
-            <div>
-              <span className="font-bold">
-                <Trans>Release date</Trans>:{' '}
-              </span>
-              <span>
-                {parseISO(mediaItem.releaseDate).toLocaleDateString()}
-              </span>
-            </div>
-          )}
-
-          {mediaItem.runtime > 0 && (
-            <div>
-              <span className="font-bold">
-                <Trans>Runtime</Trans>:{' '}
-              </span>
-              <span>
-                <FormatDuration milliseconds={mediaItem.runtime * 60 * 1000} />
-              </span>
-            </div>
-          )}
-
-          {mediaItem.totalRuntime > 0 && (
-            <div>
-              <span className="font-bold">
-                <Trans>Total runtime</Trans>:{' '}
-              </span>
-              <span>
-                <FormatDuration
-                  milliseconds={mediaItem.totalRuntime * 60 * 1000}
-                />
-              </span>
-            </div>
-          )}
-
-          {mediaItem.platform && (
-            <div>
-              <span className="font-bold">
-                <Plural
-                  value={mediaItem.platform.length}
-                  one="Platform"
-                  other="platforms"
-                />
-                :{' '}
-              </span>
-              <span>{mediaItem.platform.sort().join(', ')}</span>
-            </div>
-          )}
-
-          {mediaItem.network && (
-            <div>
-              <span className="font-bold">
-                <Trans>Network</Trans>:{' '}
-              </span>
-              <span>{mediaItem.network}</span>
-            </div>
-          )}
-
-          {mediaItem.status && (
-            <div>
-              <span className="font-bold">
-                <Trans>Status</Trans>:{' '}
-              </span>
-              <span>{mediaItem.status}</span>
-            </div>
-          )}
-
-          {mediaItem.genres && (
-            <div>
-              <span className="font-bold">
-                <Plural
-                  value={mediaItem.genres.length}
-                  one="Genre"
-                  other="Genres"
-                />
-                :{' '}
-              </span>
-              {mediaItem.genres.sort().map((genre, index) => (
-                <span key={genre}>
-                  <span className="italic">{genre}</span>
-
-                  {index < mediaItem.genres.length - 1 && (
-                    <span className="mx-1 text-gray-600">|</span>
-                  )}
+          </h1>
+          {facts.length > 0 && (
+            <div className="mt-1 text-sm opacity-70">
+              {facts.map((fact, index) => (
+                <span key={index}>
+                  {index > 0 && <span className="mx-1.5">·</span>}
+                  {fact}
                 </span>
               ))}
             </div>
           )}
+          {releasedOrUndated && (
+            <div className="mt-2">
+              <BadgeRating mediaItem={mediaItem} />
+            </div>
+          )}
+        </div>
+      </div>
 
+      {/* Two-column body: overview + actions | tracking/details panels */}
+      <div className="grid gap-8 px-4 mt-6 sm:px-6 md:grid-cols-[minmax(0,1fr)_300px]">
+        <div className="min-w-0">
           {mediaItem.overview && (
-            <div>
-              <span className="font-bold">
-                <Trans>Overview</Trans>:{' '}
-              </span>
-              <span className="whitespace-pre-wrap">{mediaItem.overview}</span>
-            </div>
+            <p className="leading-relaxed whitespace-pre-wrap opacity-95">
+              {mediaItem.overview}
+            </p>
           )}
 
-          {mediaItem.language && (
-            <div>
-              <span className="font-bold">
-                <Trans>Language</Trans>:{' '}
-              </span>
-              <span>{mediaItem.language}</span>
-            </div>
-          )}
-
-          {mediaItem.authors && (
-            <div>
-              <span className="font-bold">
-                <Plural
-                  value={mediaItem.authors.length}
-                  one="Author"
-                  other="Authors"
-                />
-                :{' '}
-              </span>
-              {mediaItem.authors.sort().join(', ')}
-            </div>
-          )}
-
-          {mediaItem.narrators && (
-            <div>
-              <span className="font-bold">
-                <Plural
-                  value={mediaItem.narrators.length}
-                  one="Narrator"
-                  other="Narrators"
-                />
-                :{' '}
-              </span>
-              {mediaItem.narrators.sort().join(',')}
-            </div>
-          )}
-          {mediaItem.numberOfPages && (
-            <div>
-              <span className="font-bold">
-                <Trans>Number of pages</Trans>:{' '}
-              </span>
-              {mediaItem.numberOfPages}
-            </div>
-          )}
-
-          {isAnime(mediaItem) && mediaItem.numberOfEpisodes && (
-            <div>
-              <span className="font-bold">
-                <Trans>Episodes</Trans>:{' '}
-              </span>
-              {mediaItem.numberOfEpisodes}
-            </div>
-          )}
-
-          {isTvShow(mediaItem) && (
-            <>
-              <div>
-                <span className="font-bold">
-                  <Trans>Seasons</Trans>:{' '}
-                </span>
-                {mediaItem.numberOfSeasons}
-              </div>
-
-              <div>
-                <span className="font-bold">
-                  <Trans>Episodes</Trans>:{' '}
-                </span>
-                {mediaItem.numberOfEpisodes}
-              </div>
-
-              {mediaItem.unseenEpisodesCount > 0 && (
-                <div>
-                  <span className="font-bold">
-                    <Trans>Unseen episodes</Trans>:{' '}
-                  </span>
-                  {mediaItem.unseenEpisodesCount}
-                </div>
-              )}
-            </>
-          )}
-
-          <div>
-            <span className="font-bold">
-              <Trans>Source</Trans>:{' '}
-            </span>
-            <span>{mediaItem.source}</span>
-          </div>
-
-          <div className="pt-3">
-            <ExternalLinks mediaItem={mediaItem} />
-          </div>
-        </div>
-      </div>
-
-      {canMetadataBeUpdated(mediaItem) && (
-        <div className="pt-3">
-          <UpdateMetadataButton mediaItem={mediaItem} />
-        </div>
-      )}
-
-      <div className="mt-3">
-        {isOnWatchlist(mediaItem) ? (
-          <RemoveFromWatchlistButton mediaItem={mediaItem} />
-        ) : (
-          <AddToWatchlistButton mediaItem={mediaItem} />
-        )}
-      </div>
-
-      <div className="mt-3">
-        <AddToListButtonWithModal mediaItemId={mediaItem.id} />
-      </div>
-
-      <div className="mt-3">
-        {(hasBeenReleased(mediaItem) || !hasReleaseDate(mediaItem)) && (
-          <>
-            <AddToSeenHistoryButton mediaItem={mediaItem} />
-
-            {hasBeenSeenAtLeastOnce(mediaItem) && (
-              <div className="mt-3">
-                <RemoveFromSeenHistoryButton mediaItem={mediaItem} />
-              </div>
-            )}
-          </>
-        )}
-      </div>
-
-      <div className="mt-3"></div>
-
-      {mediaItem.mediaType === 'tv' && (
-        <Link
-          to={`/seasons/${mediaItem.id}`}
-          className="mt-3 text-green-600 dark:text-green-400 btn"
-        >
-          <Trans>Episodes page</Trans>
-        </Link>
-      )}
-
-      {(hasBeenReleased(mediaItem) || !hasReleaseDate(mediaItem)) &&
-        !isTvShow(mediaItem) && (
-          <>
-            {!hasProgress(mediaItem) && (
-              <div
-                className="mt-3 text-sm btn"
-                onClick={async () => {
-                  addToProgress({
-                    mediaItemId: mediaItem.id,
-                    progress: 0,
-                  });
-                }}
-              >
-                {isMovie(mediaItem) && <Trans>I am watching it</Trans>}
-                {isBook(mediaItem) && <Trans>I am reading it</Trans>}
-                {isAnime(mediaItem) && <Trans>I am watching it</Trans>}
-                {isVideoGame(mediaItem) && <Trans>I am playing it</Trans>}
-              </div>
-            )}
-
-            {hasProgress(mediaItem) && (
+          <div className="flex flex-wrap items-start gap-3 mt-5">
+            {releasedOrUndated && (
               <>
-                <div
-                  className="mt-3 text-sm btn"
-                  onClick={async () => {
-                    addToProgress({
-                      mediaItemId: mediaItem.id,
-                      progress: 1,
-                    });
-                  }}
-                >
-                  {isMovie(mediaItem) && <Trans>I finished watching it</Trans>}
-                  {isBook(mediaItem) && <Trans>I finished reading it</Trans>}
-                  {isAnime(mediaItem) && (
-                    <Trans>I finished watching it</Trans>
-                  )}
-                  {isVideoGame(mediaItem) && (
-                    <Trans>I finished playing it</Trans>
-                  )}
-                </div>
-
-                <div className="mt-3">
-                  <Trans>Progress</Trans>:{' '}
-                  {Math.round(mediaItem.progress * 100)}%
-                </div>
+                <AddToSeenHistoryButton mediaItem={mediaItem} />
+                {hasBeenSeenAtLeastOnce(mediaItem) && (
+                  <RemoveFromSeenHistoryButton mediaItem={mediaItem} />
+                )}
               </>
             )}
 
-            <div className="mt-3">
-              <SetProgressButton mediaItem={mediaItem} />
-            </div>
-          </>
-        )}
+            {isOnWatchlist(mediaItem) ? (
+              <RemoveFromWatchlistButton mediaItem={mediaItem} />
+            ) : (
+              <AddToWatchlistButton mediaItem={mediaItem} />
+            )}
 
-      {mediaItem.upcomingEpisode && (
-        <>
-          <div className="mt-3 font-bold">
+            <AddToListButtonWithModal mediaItemId={mediaItem.id} />
+
+            {mediaItem.mediaType === 'tv' && (
+              <Link
+                to={`/seasons/${mediaItem.id}`}
+                className="text-green-600 dark:text-green-400 btn"
+              >
+                <Trans>Episodes page</Trans>
+              </Link>
+            )}
+
+            {releasedOrUndated && !isTvShow(mediaItem) && (
+              <>
+                {!hasProgress(mediaItem) && (
+                  <div
+                    className="text-sm btn"
+                    onClick={async () => {
+                      addToProgress({
+                        mediaItemId: mediaItem.id,
+                        progress: 0,
+                      });
+                    }}
+                  >
+                    {isMovie(mediaItem) && <Trans>I am watching it</Trans>}
+                    {isBook(mediaItem) && <Trans>I am reading it</Trans>}
+                    {isAnime(mediaItem) && <Trans>I am watching it</Trans>}
+                    {isVideoGame(mediaItem) && <Trans>I am playing it</Trans>}
+                  </div>
+                )}
+
+                {hasProgress(mediaItem) && (
+                  <div
+                    className="text-sm btn"
+                    onClick={async () => {
+                      addToProgress({
+                        mediaItemId: mediaItem.id,
+                        progress: 1,
+                      });
+                    }}
+                  >
+                    {isMovie(mediaItem) && (
+                      <Trans>I finished watching it</Trans>
+                    )}
+                    {isBook(mediaItem) && <Trans>I finished reading it</Trans>}
+                    {isAnime(mediaItem) && (
+                      <Trans>I finished watching it</Trans>
+                    )}
+                    {isVideoGame(mediaItem) && (
+                      <Trans>I finished playing it</Trans>
+                    )}
+                  </div>
+                )}
+
+                <SetProgressButton mediaItem={mediaItem} />
+              </>
+            )}
+
+            {canMetadataBeUpdated(mediaItem) && (
+              <UpdateMetadataButton mediaItem={mediaItem} />
+            )}
+          </div>
+
+          {hasProgress(mediaItem) && !isTvShow(mediaItem) && (
+            <div className="mt-3">
+              <Trans>Progress</Trans>: {Math.round(mediaItem.progress * 100)}%
+            </div>
+          )}
+
+          {(isMovie(mediaItem) || isTvShow(mediaItem)) && (
+            <div className="pt-4">
+              <WhereToWatchComponent mediaItem={mediaItem} />
+            </div>
+          )}
+
+          {mediaItem.userRating?.review && (
+            <div className="mt-5">
+              <Review userRating={mediaItem.userRating} />
+            </div>
+          )}
+        </div>
+
+        <div className="flex flex-col gap-4">
+          <Panel title={<Trans>Your tracking</Trans>}>
+            {trackingStatus && (
+              <PanelRow label={<Trans>Status</Trans>}>
+                {trackingStatus}
+              </PanelRow>
+            )}
+            {mediaItem.userRating?.rating && (
+              <PanelRow label={<Trans>Your rating</Trans>}>
+                <span className="tracking-widest">
+                  {'★'.repeat(mediaItem.userRating.rating)}
+                  <span className="opacity-30">
+                    {'★'.repeat(5 - mediaItem.userRating.rating)}
+                  </span>
+                </span>
+              </PanelRow>
+            )}
+            {hasProgress(mediaItem) && (
+              <PanelRow label={<Trans>Progress</Trans>}>
+                {Math.round(mediaItem.progress * 100)}%
+              </PanelRow>
+            )}
+            {mediaItem.lastSeenAt > 0 && (
+              <PanelRow
+                label={
+                  isBook(mediaItem) ? (
+                    <Trans>Last read</Trans>
+                  ) : isVideoGame(mediaItem) ? (
+                    <Trans>Last played</Trans>
+                  ) : (
+                    <Trans>Last seen</Trans>
+                  )
+                }
+              >
+                {new Date(mediaItem.lastSeenAt).toLocaleDateString()}
+              </PanelRow>
+            )}
+            {mediaItem.seenHistory?.length > 0 && (
+              <PanelRow
+                label={
+                  isBook(mediaItem) ? (
+                    <Trans>Times read</Trans>
+                  ) : isVideoGame(mediaItem) ? (
+                    <Trans>Times played</Trans>
+                  ) : (
+                    <Trans>Times seen</Trans>
+                  )
+                }
+              >
+                {mediaItem.seenHistory.length}
+              </PanelRow>
+            )}
+            {mediaItem.releaseDate && (
+              <PanelRow label={<Trans>Release date</Trans>}>
+                {parseISO(mediaItem.releaseDate).toLocaleDateString()}
+              </PanelRow>
+            )}
+            {!trackingStatus &&
+              !mediaItem.userRating?.rating &&
+              !hasProgress(mediaItem) &&
+              !(mediaItem.lastSeenAt > 0) &&
+              !(mediaItem.seenHistory?.length > 0) &&
+              !mediaItem.releaseDate && (
+                <div className="py-2 text-sm opacity-60">
+                  <Trans>Not tracked yet</Trans>
+                </div>
+              )}
+            {mediaItem.seenHistory?.length > 0 && (
+              <div className="pt-3">
+                <Link
+                  to={`/seen-history/${mediaItem.id}`}
+                  className="text-sm underline"
+                >
+                  {isBook(mediaItem) && <Trans>Read history</Trans>}
+                  {(isMovie(mediaItem) ||
+                    isTvShow(mediaItem) ||
+                    isAnime(mediaItem)) && <Trans>Seen history</Trans>}
+                  {isVideoGame(mediaItem) && <Trans>Played history</Trans>}
+                </Link>
+              </div>
+            )}
+          </Panel>
+
+          <Panel title={<Trans>Details</Trans>}>
+            {detailRows}
+            <div className="pt-3">
+              <ExternalLinks mediaItem={mediaItem} />
+            </div>
+          </Panel>
+        </div>
+      </div>
+
+      {/* TV episode pointers, below the two-column body */}
+      <div className="px-4 sm:px-6">
+        {mediaItem.upcomingEpisode && (
+          <div className="mt-6 font-bold">
             <Trans>Next episode</Trans>{' '}
             {mediaItem.upcomingEpisode.releaseDate && (
               <RelativeTime
@@ -506,89 +627,16 @@ export const DetailsPage: FunctionComponent = () => {
             : {formatEpisodeNumber(mediaItem.upcomingEpisode)}{' '}
             {mediaItem.upcomingEpisode.title}
           </div>
-        </>
-      )}
-      {mediaItem.firstUnwatchedEpisode && (
-        <div className="flex mt-3 font-bold">
-          <Trans>First unwatched episode</Trans>:{' '}
-          {formatEpisodeNumber(mediaItem.firstUnwatchedEpisode)}{' '}
-          {mediaItem.firstUnwatchedEpisode.title}
-          <MarkAsSeenFirstUnwatchedEpisode mediaItem={mediaItem} />
-        </div>
-      )}
-      {mediaItem.lastSeenAt > 0 && (
-        <div className="mt-3">
-          {isBook(mediaItem) && (
-            <Trans>
-              Last read at {new Date(mediaItem.lastSeenAt).toLocaleString()}
-            </Trans>
-          )}
-
-          {(isMovie(mediaItem) || isTvShow(mediaItem) || isAnime(mediaItem)) && (
-            <Trans>
-              Last seen at {new Date(mediaItem.lastSeenAt).toLocaleString()}
-            </Trans>
-          )}
-
-          {isVideoGame(mediaItem) && (
-            <Trans>
-              Last played at {new Date(mediaItem.lastSeenAt).toLocaleString()}
-            </Trans>
-          )}
-        </div>
-      )}
-      {mediaItem.seenHistory?.length > 0 && (
-        <div className="mt-3">
-          <div>
-            {isBook(mediaItem) && (
-              <Plural
-                value={mediaItem.seenHistory.length}
-                one="Read 1 time"
-                other="Read # times"
-              />
-            )}
-
-            {(isMovie(mediaItem) || isTvShow(mediaItem) || isAnime(mediaItem)) && (
-              <Plural
-                value={mediaItem.seenHistory.length}
-                one="Seen 1 time"
-                other="Seen # times"
-              />
-            )}
-
-            {isVideoGame(mediaItem) && (
-              <Plural
-                value={mediaItem.seenHistory.length}
-                one="Played 1 time"
-                other="Played # times"
-              />
-            )}
+        )}
+        {mediaItem.firstUnwatchedEpisode && (
+          <div className="flex mt-3 font-bold">
+            <Trans>First unwatched episode</Trans>:{' '}
+            {formatEpisodeNumber(mediaItem.firstUnwatchedEpisode)}{' '}
+            {mediaItem.firstUnwatchedEpisode.title}
+            <MarkAsSeenFirstUnwatchedEpisode mediaItem={mediaItem} />
           </div>
-          <Link to={`/seen-history/${mediaItem.id}`} className="underline">
-            {isBook(mediaItem) && <Trans>Read history</Trans>}
-
-            {(isMovie(mediaItem) || isTvShow(mediaItem) || isAnime(mediaItem)) && (
-              <Trans>Seen history</Trans>
-            )}
-
-            {isVideoGame(mediaItem) && <Trans>Played history</Trans>}
-          </Link>
-        </div>
-      )}
-
-      {(isMovie(mediaItem) || isTvShow(mediaItem)) && (
-        <div className="pt-3">
-          <WhereToWatchComponent mediaItem={mediaItem} />
-        </div>
-      )}
-
-      {/* Rating */}
-      {(hasBeenReleased(mediaItem) || !hasReleaseDate(mediaItem)) && (
-        <RatingAndReview
-          userRating={mediaItem.userRating}
-          mediaItem={mediaItem}
-        />
-      )}
+        )}
+      </div>
     </div>
   );
 };
