@@ -308,6 +308,19 @@ episode card, then Cast strip (mockup A).
 - Tests: cast provider mapping + storage/details round-trip +
   FK-safe migration test; suite 247/247, client build and
   eslint/tsc clean.
+- Layout tweak (Daniel's screenshot): the Up next card now sits
+  in the left column below where-to-watch/review, filling the
+  empty space beside the right-hand tracking/details panels
+  instead of spanning full width below them. Cast and Similar
+  remain full-width below, in that order. On narrow screens the
+  single column reads overview/buttons, Up next, then the
+  panels, then Cast/Similar.
+- Cast pictures link to the person's provider page in a new
+  tab: `CastMember.url` (TMDB `/person/<id>`, AniList
+  `/character/<id>`; AniList query now requests character id).
+  Stored cast predating links (no member has a url) is
+  re-fetched once on details view to backfill; a failed/empty
+  backfill leaves existing cast untouched.
 
 ## Remaining
 

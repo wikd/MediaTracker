@@ -54,6 +54,9 @@ abstract class TMDb extends MetadataProvider {
         imageUrl: entry.profile_path
           ? getPosterUrl(entry.profile_path, 'w185')
           : null,
+        url: entry.id
+          ? `https://www.themoviedb.org/person/${entry.id}`
+          : null,
       }));
   }
 

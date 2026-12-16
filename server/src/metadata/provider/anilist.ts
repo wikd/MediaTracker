@@ -82,6 +82,9 @@ export class AniList extends MetadataProvider {
         name: edge.node.name.full,
         character: edge.voiceActors?.[0]?.name?.full || null,
         imageUrl: edge.node.image?.large || null,
+        url: edge.node.id
+          ? `https://anilist.co/character/${edge.node.id}`
+          : null,
       }));
   }
 
@@ -198,6 +201,7 @@ const characterFields = `
     edges {
       role
       node {
+        id
         name {
           full
         }
@@ -280,6 +284,7 @@ interface AniListCharacters {
   edges?: {
     role?: string;
     node?: {
+      id?: number;
       name?: { full?: string };
       image?: { large?: string };
     };

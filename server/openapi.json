@@ -3062,6 +3062,10 @@
           "imageUrl": {
             "type": "string",
             "nullable": true
+          },
+          "url": {
+            "type": "string",
+            "nullable": true
           }
         },
         "required": [

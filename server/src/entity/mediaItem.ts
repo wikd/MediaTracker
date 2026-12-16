@@ -31,6 +31,11 @@ export type CastMember = {
   name: string;
   character?: string | null;
   imageUrl?: string | null;
+  /** Provider page for the person/character (TMDB person or
+   * AniList character), opened in a new tab from the cast strip.
+   * Missing on cast stored before links existed; the details
+   * controller re-fetches such cast once to fill it in. */
+  url?: string | null;
 };
 
 export type MediaItemBase = ExternalIds & {

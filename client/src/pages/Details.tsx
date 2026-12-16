@@ -224,7 +224,9 @@ const ProgressBar: FunctionComponent<{ fraction: number }> = (props) => (
 );
 
 /**
- * "Up next" card above the cast strip: for TV, the first unwatched
+ * "Up next" card in the left column below where-to-watch (filling
+ * the space beside the right-hand panels; cast/similar stay
+ * full-width below): for TV, the first unwatched
  * released episode with still, description and a mark-watched
  * button; for anime, episode progress (AniList has no per-episode
  * descriptions/stills) with a +1 episode button. Hidden for other
@@ -264,12 +266,12 @@ const UpNextCard: FunctionComponent<{
     }
 
     return (
-      <div className="px-4 mt-10 sm:px-6">
+      <div className="mt-8">
         <SectionHeading>
           <Trans>Up next</Trans>
         </SectionHeading>
         <div className="flex flex-col gap-4 p-4 border rounded-xl sm:flex-row sm:gap-5 border-neutral-300 dark:border-surface-border dark:bg-surface bg-neutral-50">
-          <div className="relative overflow-hidden rounded-lg shrink-0 sm:w-56 aspect-video bg-neutral-200 dark:bg-[#1e1f22]">
+          <div className="relative overflow-hidden rounded-lg shrink-0 sm:w-48 aspect-video bg-neutral-200 dark:bg-[#1e1f22]">
             {still && !stillFailed ? (
               <img
                 src={still}
@@ -347,7 +349,7 @@ const UpNextCard: FunctionComponent<{
     const nextEpisode = watched + 1;
 
     return (
-      <div className="px-4 mt-10 sm:px-6">
+      <div className="mt-8">
         <SectionHeading>
           <Trans>Up next</Trans>
         </SectionHeading>
@@ -392,6 +394,7 @@ const CastMemberCard: FunctionComponent<{
   name: string;
   character?: string | null;
   imageUrl?: string | null;
+  url?: string | null;
 }> = (props) => {
   const [imageFailed, setImageFailed] = useState(false);
   const initials = props.name
@@ -402,8 +405,7 @@ const CastMemberCard: FunctionComponent<{
     .join('')
     .toUpperCase();
 
-  return (
-    <div className="w-24 text-center shrink-0">
+  const picture = (
       <div className="relative flex items-center justify-center overflow-hidden border rounded-xl aspect-[4/5] border-neutral-300 dark:border-surface-border bg-neutral-200 dark:bg-[#1e1f22]">
         {props.imageUrl && !imageFailed ? (
           <img
@@ -420,6 +422,23 @@ const CastMemberCard: FunctionComponent<{
           </span>
         )}
       </div>
+  );
+
+  return (
+    <div className="w-24 text-center shrink-0">
+      {props.url ? (
+        <a
+          href={props.url}
+          target="_blank"
+          rel="noreferrer"
+          title={props.name}
+          className="block transition-opacity hover:opacity-85"
+        >
+          {picture}
+        </a>
+      ) : (
+        picture
+      )}
       <div className="mt-2 text-sm font-medium leading-tight">
         {props.name}
       </div>
@@ -459,6 +478,7 @@ const CastStrip: FunctionComponent<{
             name={member.name}
             character={member.character}
             imageUrl={member.imageUrl}
+            url={member.url}
           />
         ))}
       </div>
@@ -839,6 +859,8 @@ export const DetailsPage: FunctionComponent = () => {
               <Review userRating={mediaItem.userRating} />
             </div>
           )}
+
+          <UpNextCard mediaItem={mediaItem} />
         </div>
 
         <div className="flex flex-col gap-4">
@@ -949,7 +971,6 @@ export const DetailsPage: FunctionComponent = () => {
         )}
       </div>
 
-      <UpNextCard mediaItem={mediaItem} />
       <CastStrip mediaItem={mediaItem} />
       <SimilarStrip mediaItem={mediaItem} />
     </div>

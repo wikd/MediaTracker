@@ -52,20 +52,33 @@ export class MediaItemController {
 
     // Lazy-fill cast for items added before cast storage existed
     // (cast null = never fetched; [] = provider had none, don't
-    // re-fetch). Failure just leaves the cast strip hidden.
+    // re-fetch), and re-fetch stored cast that predates person
+    // links (no member has a url) once to fill them in. Failure
+    // just leaves the existing cast as is.
     const refreshed =
       mediaItem.needsDetails == true
         ? await mediaItemRepository.findOne({ id: mediaItemId })
         : mediaItem;
 
+    const castMissingLinks =
+      refreshed?.cast &&
+      refreshed.cast.length > 0 &&
+      refreshed.cast.every((member) => !member.url);
+
     if (
       refreshed &&
-      (refreshed.cast === null || refreshed.cast === undefined) &&
+      (refreshed.cast === null ||
+        refreshed.cast === undefined ||
+        castMissingLinks) &&
       ['movie', 'tv', 'anime'].includes(refreshed.mediaType)
     ) {
       try {
         const cast = await metadataProviders.cast(refreshed);
-        await mediaItemRepository.updateCast(mediaItemId, cast);
+        // Don't wipe existing cast if a link backfill comes back
+        // empty (provider hiccup); only record [] for never-fetched.
+        if (cast.length > 0 || !castMissingLinks) {
+          await mediaItemRepository.updateCast(mediaItemId, cast);
+        }
       } catch (error) {
         logger.error(
           `Cast lookup failed for media item ${mediaItemId}: ${error}`

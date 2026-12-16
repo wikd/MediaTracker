@@ -50,6 +50,7 @@ describe('cast providers', () => {
       name: 'Actor 19',
       character: 'Character 19',
       imageUrl: 'https://image.tmdb.org/t/p/w185/actor19.jpg',
+      url: 'https://www.themoviedb.org/person/19',
     });
     expect(res[1].imageUrl).toBeNull();
   });
@@ -91,11 +92,13 @@ describe('cast providers', () => {
         name: 'Bryan Cranston',
         character: 'Walter White',
         imageUrl: 'https://image.tmdb.org/t/p/w185/bc.jpg',
+        url: 'https://www.themoviedb.org/person/10',
       },
       {
         name: 'Aaron Paul',
         character: 'Jesse Pinkman',
         imageUrl: null,
+        url: 'https://www.themoviedb.org/person/11',
       },
     ]);
   });
@@ -143,6 +146,7 @@ describe('cast providers', () => {
         name: 'Actor',
         character: 'Hero',
         imageUrl: 'https://image.tmdb.org/t/p/w185/a.jpg',
+        url: 'https://www.themoviedb.org/person/10',
       },
     ]);
   });
@@ -157,6 +161,7 @@ describe('cast providers', () => {
                 {
                   role: 'MAIN',
                   node: {
+                    id: 1,
                     name: { full: 'Spike Spiegel' },
                     image: { large: 'https://example.com/spike.jpg' },
                   },
@@ -187,8 +192,9 @@ describe('cast providers', () => {
         name: 'Spike Spiegel',
         character: 'Kouichi Yamadera',
         imageUrl: 'https://example.com/spike.jpg',
+        url: 'https://anilist.co/character/1',
       },
-      { name: 'Jet Black', character: null, imageUrl: null },
+      { name: 'Jet Black', character: null, imageUrl: null, url: null },
     ]);
   });
 
