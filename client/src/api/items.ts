@@ -4,7 +4,7 @@ import { Items } from 'mediatracker-api';
 import { mediaTrackerApi } from 'src/api/api';
 
 export const useItems = (args: Items.Paginated.RequestQuery) => {
-  const { error, data, isFetched } = useQuery(
+  const { error, data } = useQuery(
     ['items', args],
     async () => mediaTrackerApi.items.paginated(args),
     {
@@ -19,7 +19,9 @@ export const useItems = (args: Items.Paginated.RequestQuery) => {
   return {
     items: search.data ? search.data : data?.data,
     error: error,
-    isLoading: !isFetched || search.isLoading,
+    // keepPreviousData means data stays set while refetching (e.g.
+    // filter-as-you-type), so only the very first load is "loading"
+    isLoading: data === undefined || search.isLoading,
     numberOfPages: data ? data.totalPages : undefined,
     numberOfItemsTotal: data ? data.total : undefined,
     search: search.mutate,

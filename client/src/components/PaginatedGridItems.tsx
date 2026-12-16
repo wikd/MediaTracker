@@ -9,7 +9,7 @@ import React, {
 
 import clsx from 'clsx';
 import { Link, useSearchParams } from 'react-router-dom';
-import { Plural, Trans } from '@lingui/macro';
+import { Plural, t, Trans } from '@lingui/macro';
 
 import { useSearch } from 'src/api/search';
 import { Items } from 'mediatracker-api';
@@ -19,25 +19,30 @@ import { useOrderByComponent } from 'src/components/OrderBy';
 import { useFilterBy } from 'src/components/FilterBy';
 
 const Search: FunctionComponent<{
-  onSearch: (value: string) => void;
+  value: string;
+  onChange: (value: string) => void;
+  onSubmit: () => void;
+  onClear: () => void;
 }> = (props) => {
-  const [params] = useSearchParams();
-  const { onSearch } = props;
-  const [textInputValue, setTextInputValue] = useState<string>('');
-
-  useEffect(() => onSearch(params.get('search') || ''), [params, onSearch]);
+  const { value, onChange, onSubmit, onClear } = props;
 
   const onFormSubmit: FormEventHandler = (e) => {
     e.preventDefault();
-    onSearch(textInputValue);
+    onSubmit();
   };
 
   return (
     <form onSubmit={onFormSubmit} className="flex justify-center w-full mb-6">
       <input
         type="text"
-        value={textInputValue}
-        onChange={(e) => setTextInputValue(e.target.value)}
+        value={value}
+        placeholder={t`Filter your library… (Enter to search online)`}
+        onChange={(e) => onChange(e.target.value)}
+        onKeyDown={(e) => {
+          if (e.key === 'Escape') {
+            onClear();
+          }
+        }}
         className="w-full"
       />
 
@@ -86,7 +91,25 @@ export const PaginatedGridItems: FunctionComponent<{
   const { args, showSortOrderControls, showSearch, gridItemAppearance } = props;
 
   const [searchParams, setSearchParams] = useSearchParams();
-  const [searchQuery, setSearchQuery] = useState<string>();
+
+  // Typing filters the library (server-side title filter on the items
+  // query, so it covers every page, not just the loaded one). The
+  // provider/online search only runs when a query is submitted with
+  // Enter (or the Search button), or restored from ?search= on load.
+  const initialSearch = searchParams.get('search') || '';
+  const [textInputValue, setTextInputValue] = useState(initialSearch);
+  const [submittedSearch, setSubmittedSearch] = useState<string | null>(
+    initialSearch.trim() ? initialSearch : null
+  );
+  const [debouncedFilter, setDebouncedFilter] = useState('');
+
+  useEffect(() => {
+    const timeout = setTimeout(
+      () => setDebouncedFilter(textInputValue.trim()),
+      200
+    );
+    return () => clearTimeout(timeout);
+  }, [textInputValue]);
 
   const [page, _setPage] = useState(Number(searchParams?.get('page')) || 1);
 
@@ -95,14 +118,19 @@ export const PaginatedGridItems: FunctionComponent<{
     orderBy: args.orderBy,
     mediaType: args.mediaType,
   });
-  const { filter, FilterByComponent } = useFilterBy(args.mediaType);
+  const { filter: filterBy, FilterByComponent } =
+    useFilterBy(args.mediaType);
 
   useEffect(() => {
     if (page !== 1) {
       setPage(1);
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [orderBy, sortOrder, JSON.stringify(filter)]);
+  }, [orderBy, sortOrder, JSON.stringify(filterBy)]);
+
+  useEffect(() => {
+    _setPage(1);
+  }, [debouncedFilter]);
 
   const mainContainerRef = useRef<HTMLDivElement>();
 
@@ -136,7 +164,11 @@ export const PaginatedGridItems: FunctionComponent<{
     numberOfItemsTotal,
   } = useItems({
     ...args,
-    ...filter,
+    ...filterBy,
+    filter:
+      showSearch && !submittedSearch && debouncedFilter
+        ? debouncedFilter
+        : undefined,
     page: page,
     orderBy: orderBy,
     sortOrder: sortOrder,
@@ -148,30 +180,65 @@ export const PaginatedGridItems: FunctionComponent<{
     search,
   } = useSearch();
 
-  useEffect(() => {
-    if (searchQuery?.trim().length === 0) {
-      setSearchQuery(undefined);
-      setSearchParams(
-        Object.fromEntries(
-          Array.from(searchParams.entries()).filter(
-            ([name]) => name !== 'search'
-          )
+  const stripSearchParam = useCallback(() => {
+    setSearchParams(
+      Object.fromEntries(
+        Array.from(searchParams.entries()).filter(
+          ([name]) => name !== 'search'
         )
-      );
-    } else if (searchQuery) {
+      )
+    );
+  }, [searchParams, setSearchParams]);
+
+  const onTextChange = (value: string) => {
+    setTextInputValue(value);
+    // Typing after a submitted online search switches back to
+    // filtering the library.
+    if (submittedSearch !== null) {
+      setSubmittedSearch(null);
+      stripSearchParam();
+    }
+  };
+
+  const onClearSearch = () => {
+    setTextInputValue('');
+    if (submittedSearch !== null) {
+      setSubmittedSearch(null);
+      stripSearchParam();
+    }
+  };
+
+  const onSubmitSearch = () => {
+    const query = textInputValue.trim();
+    if (!query) {
+      return;
+    }
+    setSubmittedSearch(query);
+  };
+
+  useEffect(() => {
+    if (submittedSearch) {
       setSearchParams({
-        search: searchQuery,
+        ...Object.fromEntries(
+          Array.from(searchParams.entries()).filter(
+            ([name]) => name !== 'page'
+          )
+        ),
+        search: submittedSearch,
       });
-      search({ mediaType: args.mediaType, query: searchQuery });
+      search({ mediaType: args.mediaType, query: submittedSearch });
       _setPage(1);
-    } else {
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [args.mediaType, searchQuery]);
+  }, [args.mediaType, submittedSearch]);
 
-  const isLoading = isLoadingSearchResult || isLoadingItems;
+  const isLoading =
+    isLoadingItems || (submittedSearch !== null && isLoadingSearchResult);
   const noItems =
-    !isLoading && !searchQuery && items.length === 0 && filter === {};
+    !isLoading &&
+    !submittedSearch &&
+    !debouncedFilter &&
+    items?.length === 0;
 
   return (
     <>
@@ -179,7 +246,12 @@ export const PaginatedGridItems: FunctionComponent<{
         <div className="flex flex-row flex-wrap items-grid">
           <div className="mb-1 header">
             {showSearch && args.mediaType && (
-              <Search onSearch={setSearchQuery} />
+              <Search
+                value={textInputValue}
+                onChange={onTextChange}
+                onSubmit={onSubmitSearch}
+                onClear={onClearSearch}
+              />
             )}
 
             {showSearch && noItems ? (
@@ -196,19 +268,19 @@ export const PaginatedGridItems: FunctionComponent<{
                 {!isLoading && (
                   <div className="flex">
                     <div>
-                      {searchQuery ? (
+                      {submittedSearch ? (
                         <Plural
                           value={searchResult?.length}
                           one={
                             <Trans>
                               Found # item for query &quot;
-                              <strong>{searchQuery}</strong>&quot;
+                              <strong>{submittedSearch}</strong>&quot;
                             </Trans>
                           }
                           other={
                             <Trans>
                               Found # items for query &quot;
-                              <strong>{searchQuery}</strong>&quot;
+                              <strong>{submittedSearch}</strong>&quot;
                             </Trans>
                           }
                         />
@@ -221,7 +293,7 @@ export const PaginatedGridItems: FunctionComponent<{
                       )}
                     </div>
 
-                    {showSortOrderControls && !searchQuery && (
+                    {showSortOrderControls && !submittedSearch && (
                       <>
                         <div className="flex ml-auto">
                           <FilterByComponent />
@@ -245,7 +317,7 @@ export const PaginatedGridItems: FunctionComponent<{
             </div>
           ) : (
             <>
-              {(searchQuery ? searchResult : items)?.map((mediaItem) => (
+              {(submittedSearch ? searchResult : items)?.map((mediaItem) => (
                 <GridItem
                   key={mediaItem.id}
                   mediaType={args.mediaType}
@@ -253,12 +325,12 @@ export const PaginatedGridItems: FunctionComponent<{
                   appearance={{
                     ...gridItemAppearance,
                     showAddToWatchlistAndMarkAsSeenButtons:
-                      Boolean(searchQuery),
+                      Boolean(submittedSearch),
                   }}
                 />
               ))}
               <div className="footer">
-                {!searchQuery &&
+                {!submittedSearch &&
                   items &&
                   !isLoadingItems &&
                   numberOfPages > 1 && (

@@ -322,6 +322,23 @@ episode card, then Cast strip (mockup A).
   re-fetched once on details view to backfill; a failed/empty
   backfill leaves existing cast untouched.
 
+## Search bar: filter as you type, Enter to search online (2026-12-16)
+
+- On media pages (movies/TV/anime/games/books), typing in the search
+  bar now filters the library live via the existing server-side title
+  `filter` param on the paginated items query (200 ms debounce), so it
+  covers every page of the library, not just the loaded one; the item
+  count and pagination reflect the filtered set. Typing does not touch
+  the URL.
+- Provider/online search (TMDB/AniList/RAWG/OpenLibrary) only runs on
+  Enter or the Search button, which sets `?search=` (refresh/back
+  restore it, as before). Enter with an empty query does nothing.
+- Typing after a submitted online search switches back to library
+  filtering; clearing the input or pressing Escape restores the normal
+  grid and strips `?search=`. Placeholder hints at the behavior.
+- `useItems` loading now means "no data yet" (keepPreviousData), so
+  filtering doesn't flash the Loading state between keystrokes.
+
 ## Remaining
 
 - [ ] Docker image publishing via GitHub Actions (build is slow: libvips
