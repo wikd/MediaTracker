@@ -35,7 +35,28 @@ export class RAWG extends MetadataProvider {
 
     const result = await this.get<Game>(`games/${mediaItem.rawgId}`);
 
-    return result ? this.mapGame(result, false) : null;
+    if (!result) {
+      return null;
+    }
+
+    const game = this.mapGame(result, false);
+    // '' = fetched, no ESRB rating; recorded so the details
+    // page doesn't lazy-fetch on every view
+    game.contentRating = esrbBadge(result.esrb_rating);
+    return game;
+  }
+
+  async contentRating(mediaItem: MediaItemBase): Promise<string> {
+    if (!mediaItem.rawgId) {
+      return '';
+    }
+
+    // Throws when no API key is configured; the details
+    // controller catches that and leaves the rating unsettled
+    // so it can fill in once a key exists
+    const result = await this.get<Game>(`games/${mediaItem.rawgId}`);
+
+    return esrbBadge(result?.esrb_rating);
   }
 
   async similar(mediaItem: MediaItemBase): Promise<MediaItemForProvider[]> {
@@ -76,6 +97,12 @@ export class RAWG extends MetadataProvider {
       url: game.website || (game.slug ? `https://rawg.io/games/${game.slug}` : null),
       developer: game.developers?.[0]?.name,
       platform: game.platforms?.map((value) => value.platform.name),
+      // Only when RAWG sent the field (search results include
+      // it, so new items get their badge immediately); absent
+      // means unknown, leave unsettled for lazy-fetch
+      ...(game.esrb_rating !== undefined
+        ? { contentRating: esrbBadge(game.esrb_rating) }
+        : {}),
     };
   }
 
@@ -108,6 +135,41 @@ export class RAWG extends MetadataProvider {
   });
 }
 
+/**
+ * RAWG ESRB rating to badge text ("Mature" -> "M"). Unknown
+ * or missing ratings give '' (no badge).
+ */
+export const esrbBadge = (
+  esrbRating: Game['esrb_rating']
+): string => {
+  if (!esrbRating) {
+    return '';
+  }
+
+  const bySlug: Record<string, string> = {
+    everyone: 'E',
+    'everyone-10-plus': 'E10+',
+    teen: 'T',
+    mature: 'M',
+    'adults-only': 'AO',
+    'rating-pending': 'RP',
+  };
+  const byName: Record<string, string> = {
+    everyone: 'E',
+    'everyone 10+': 'E10+',
+    teen: 'T',
+    mature: 'M',
+    'adults only': 'AO',
+    'rating pending': 'RP',
+  };
+
+  return (
+    bySlug[esrbRating.slug] ||
+    byName[esrbRating.name?.toLowerCase()] ||
+    ''
+  );
+};
+
 const stripHtml = (html?: string): string => {
   return html
     ?.replace(/<br\s*\/?>/gi, '\n')
@@ -135,6 +197,11 @@ interface Game {
   genres?: Genre[];
   platforms?: Platform[];
   developers?: Developer[];
+  esrb_rating?: {
+    id: number;
+    name: string;
+    slug: string;
+  } | null;
 }
 
 interface Genre {

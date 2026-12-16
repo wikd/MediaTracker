@@ -48,7 +48,25 @@ export class AniList extends MetadataProvider {
       anime.cast = cast;
     }
 
+    // AniList has no age-rating scale, only an isAdult flag:
+    // adult titles get an "18+" badge, everything else none.
+    // '' = fetched, not adult; recorded so the details page
+    // doesn't lazy-fetch on every view
+    anime.contentRating = result.data.Media.isAdult ? '18+' : '';
+
     return anime;
+  }
+
+  async contentRating(mediaItem: MediaItemBase): Promise<string> {
+    if (!mediaItem.anilistId) {
+      return '';
+    }
+
+    const result = await this.query<AdultResponse>(adultQuery, {
+      id: mediaItem.anilistId,
+    });
+
+    return result?.data?.Media?.isAdult ? '18+' : '';
   }
 
   async cast(mediaItem: MediaItemBase): Promise<CastMember[]> {
@@ -138,6 +156,12 @@ export class AniList extends MetadataProvider {
       runtime: anime.duration || null,
       numberOfEpisodes: anime.episodes || null,
       status: anime.status || null,
+      // Only when AniList sent the flag (search includes it,
+      // so new items settle immediately); absent means
+      // unknown, leave unsettled for lazy-fetch
+      ...(anime.isAdult !== undefined
+        ? { contentRating: anime.isAdult ? '18+' : '' }
+        : {}),
     };
   }
 
@@ -184,6 +208,7 @@ const mediaFields = `
   duration
   status
   siteUrl
+  isAdult
 `;
 
 const searchQuery = `
@@ -235,6 +260,14 @@ const charactersQuery = `
   }
 `;
 
+const adultQuery = `
+  query ($id: Int) {
+    Media(id: $id, type: ANIME) {
+      isAdult
+    }
+  }
+`;
+
 const recommendationsQuery = `
   query ($id: Int) {
     Media(id: $id, type: ANIME) {
@@ -276,6 +309,14 @@ interface CharactersResponse {
   data?: {
     Media?: {
       characters?: AniListCharacters;
+    };
+  };
+}
+
+interface AdultResponse {
+  data?: {
+    Media?: {
+      isAdult?: boolean;
     };
   };
 }
@@ -329,4 +370,5 @@ interface AniListMedia {
   duration?: number;
   status?: string;
   siteUrl?: string;
+  isAdult?: boolean;
 }

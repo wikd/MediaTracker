@@ -101,4 +101,6 @@ const searchResult: MediaItemForProvider[] = [
 const detailsResult: MediaItemForProvider = {
   ...searchResult[0],
   needsDetails: false,
+  // mock payload has no isAdult flag: fetched, not adult
+  contentRating: '',
 };

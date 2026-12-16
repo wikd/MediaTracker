@@ -93,12 +93,14 @@ const getItemsKnexSql = async (args: GetItemsArgs) => {
     .select(generateColumnNames('upcomingEpisode', tvEpisodeColumns))
     .select(generateColumnNames('lastAiredEpisode', tvEpisodeColumns))
     .select(generateColumnNames('userRating', userRatingColumns))
-    // cast is details-page-only JSON; don't drag it into every
-    // list/search response
+    // cast and contentRating are details-page-only; don't drag
+    // them into every list/search response
     .select(
       generateColumnNames(
         'mediaItem',
-        mediaItemColumns.filter((column) => column !== 'cast')
+        mediaItemColumns.filter(
+          (column) => column !== 'cast' && column !== 'contentRating'
+        )
       )
     )
     .select({

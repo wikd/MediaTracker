@@ -49,4 +49,21 @@ export abstract class MetadataProvider<Name extends string = string> {
   ): Promise<CastMember[]> {
     return [];
   }
+
+  /**
+   * Content rating badge text for the details-page hero (MPAA
+   * "PG-13", TV "TV-MA", ESRB "M", anime "18+"). Providers
+   * without rating data (books, IGDB) return ''; the client
+   * hides the badge. Also included in details() where the
+   * provider supports it, so metadata refresh keeps it current;
+   * this standalone call is for lazy-filling existing items.
+   * Throwing (provider/config error) leaves the stored value
+   * untouched so a later view can retry.
+   */
+  async contentRating(
+    // eslint-disable-next-line @typescript-eslint/no-unused-vars
+    mediaItem: MediaItemBase
+  ): Promise<string> {
+    return '';
+  }
 }

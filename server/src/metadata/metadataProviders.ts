@@ -76,6 +76,11 @@ class MetadataProviders {
     const provider = this.get(mediaItem.mediaType, mediaItem.source);
     return provider ? provider.cast(mediaItem) : [];
   }
+
+  public async contentRating(mediaItem: MediaItemBase): Promise<string> {
+    const provider = this.get(mediaItem.mediaType, mediaItem.source);
+    return provider ? provider.contentRating(mediaItem) : '';
+  }
 }
 
 export const metadataProviders = new MetadataProviders();

@@ -137,7 +137,7 @@ describe('cast providers', () => {
       'https://api.themoviedb.org/3/movie/1',
       expect.objectContaining({
         params: expect.objectContaining({
-          append_to_response: 'credits',
+          append_to_response: 'credits,release_dates',
         }),
       })
     );

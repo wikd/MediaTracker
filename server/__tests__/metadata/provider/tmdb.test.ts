@@ -110,6 +110,8 @@ const movieDetailsResult = {
   runtime: 152,
   tmdbRating: 7.9,
   needsDetails: false,
+  // mock payload has no release_dates: fetched, no US cert
+  contentRating: '',
 };
 
 const movieSearchResult = [
@@ -370,6 +372,8 @@ const tvDetailsResult: MediaItemForProvider = {
   tvdbId: 73739,
   network: 'ABC',
   runtime: 45,
+  // mock payload has no content_ratings: fetched, no US rating
+  contentRating: '',
   seasons: [
     {
       tmdbId: 14047,

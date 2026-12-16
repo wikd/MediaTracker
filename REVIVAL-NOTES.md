@@ -339,6 +339,37 @@ episode card, then Cast strip (mockup A).
 - `useItems` loading now means "no data yet" (keepPreviousData), so
   filtering doesn't flash the Loading state between keystrokes.
 
+## Content rating badge on details page (2026-12-16)
+
+- Daniel asked for the content rating (ESRB/MPAA/TV) on details
+  pages, picked mockup A: boxed badge (1.5px border, bold) at
+  the end of the hero facts line under the title, all types
+  that have one; hidden when absent.
+- Storage mirrors cast: `mediaItem.contentRating` text,
+  null = never fetched (lazy-filled on details view, failure
+  leaves null for retry, never 500), '' = fetched and none
+  available. Migration `20261216000001_contentRating` is
+  additive-only, down() no-op, FK-safe test with dependent
+  rows. Excluded from list/search payloads (details-only).
+- Sources: TMDB movies US certification from `release_dates`
+  (appended to details; theatrical type preferred, then
+  limited/premiere/digital/physical/TV); TMDB TV US rating
+  from `content_ratings`; RAWG `esrb_rating` mapped to badge
+  letters (E / E10+ / T / M / AO / RP, slug then name;
+  search results carry it so new games settle immediately;
+  missing API key throws so the rating stays unsettled until
+  a key exists); AniList has only an `isAdult` flag, so adult
+  anime shows "18+" and everything else no badge. Books: none.
+- IGDB left empty: its age-rating enum fields are deprecated
+  in favor of organization/rating_category table references
+  whose shape couldn't be verified without Twitch
+  credentials; RAWG covers games for installs without them.
+  IGDB-sourced games settle to '' on first details view.
+- Provider `details()` settles the rating ('' when none) so
+  metadata refresh keeps it current; standalone
+  `MetadataProvider.contentRating()` lazy-fills existing
+  library items. 261/261 tests, client build/lint clean.
+
 ## Remaining
 
 - [ ] Docker image publishing via GitHub Actions (build is slow: libvips

@@ -30,6 +30,43 @@ const getPosterUrl = (p: string, size: PosterSize = 'original') => {
 
 const castLimit = 15;
 
+/**
+ * US MPAA certification from a movie release_dates payload.
+ * Release types: 1 premiere, 2 theatrical (limited),
+ * 3 theatrical, 4 digital, 5 physical, 6 TV. Prefer the
+ * theatrical certification, fall back to any US one.
+ * Returns '' when TMDB has no US certification.
+ */
+export const movieCertification = (
+  releaseDates: TMDbApi.ReleaseDatesResponse | undefined
+): string => {
+  const us = releaseDates?.results?.find(
+    (result) => result.iso_3166_1 === 'US'
+  );
+  const certified = (us?.release_dates || []).filter(
+    (entry) => entry.certification?.trim()
+  );
+  const preference = [3, 2, 1, 4, 5, 6];
+  certified.sort(
+    (a, b) =>
+      preference.indexOf(a.type) - preference.indexOf(b.type)
+  );
+  return certified[0]?.certification?.trim() || '';
+};
+
+/**
+ * US TV rating (TV-MA, TV-14, ...) from a content_ratings
+ * payload. Returns '' when TMDB has no US rating.
+ */
+export const tvContentRating = (
+  contentRatings: TMDbApi.ContentRatingsResponse | undefined
+): string => {
+  const us = contentRatings?.results?.find(
+    (result) => result.iso_3166_1 === 'US' && result.rating?.trim()
+  );
+  return us?.rating?.trim() || '';
+};
+
 abstract class TMDb extends MetadataProvider {
   readonly name = 'tmdb';
 
@@ -113,7 +150,7 @@ export class TMDbMovie extends TMDb {
       {
         params: {
           api_key: TMDB_API_KEY,
-          append_to_response: 'credits',
+          append_to_response: 'credits,release_dates',
           language: GlobalConfiguration.configuration.tmdbLang,
         },
       }
@@ -127,7 +164,28 @@ export class TMDbMovie extends TMDb {
       movie.cast = cast;
     }
 
+    // '' = fetched, no US certification; recorded so the
+    // details page doesn't lazy-fetch on every view
+    movie.contentRating = movieCertification(res.data.release_dates);
+
     return movie;
+  }
+
+  async contentRating(mediaItem: MediaItemBase): Promise<string> {
+    if (!mediaItem.tmdbId) {
+      return '';
+    }
+
+    const res = await axios.get<TMDbApi.ReleaseDatesResponse>(
+      `https://api.themoviedb.org/3/movie/${mediaItem.tmdbId}/release_dates`,
+      {
+        params: {
+          api_key: TMDB_API_KEY,
+        },
+      }
+    );
+
+    return movieCertification(res.data);
   }
 
   async cast(mediaItem: MediaItemBase): Promise<CastMember[]> {
@@ -233,7 +291,8 @@ export class TMDbTv extends TMDb {
       {
         params: {
           api_key: TMDB_API_KEY,
-          append_to_response: 'external_ids,aggregate_credits',
+          append_to_response:
+            'external_ids,aggregate_credits,content_ratings',
           language: GlobalConfiguration.configuration.tmdbLang,
         },
       }
@@ -245,6 +304,8 @@ export class TMDbTv extends TMDb {
     if (cast) {
       tvShow.cast = cast;
     }
+
+    tvShow.contentRating = tvContentRating(res.data.content_ratings);
 
     await Promise.all(
       tvShow.seasons?.map(async (season) => {
@@ -287,6 +348,23 @@ export class TMDbTv extends TMDb {
     );
 
     return this.mapCast(res.data.cast) || [];
+  }
+
+  async contentRating(mediaItem: MediaItemBase): Promise<string> {
+    if (!mediaItem.tmdbId) {
+      return '';
+    }
+
+    const res = await axios.get<TMDbApi.ContentRatingsResponse>(
+      `https://api.themoviedb.org/3/tv/${mediaItem.tmdbId}/content_ratings`,
+      {
+        params: {
+          api_key: TMDB_API_KEY,
+        },
+      }
+    );
+
+    return tvContentRating(res.data);
   }
 
   async similar(mediaItem: MediaItemBase): Promise<MediaItemForProvider[]> {
@@ -468,6 +546,28 @@ namespace TMDbApi {
     cast: CastEntry[];
   }
 
+  export interface ReleaseDatesResponse {
+    id: number;
+    results: {
+      iso_3166_1: string;
+      release_dates: {
+        certification: string;
+        release_date: string;
+        // 1 premiere, 2 theatrical limited, 3 theatrical,
+        // 4 digital, 5 physical, 6 TV
+        type: number;
+      }[];
+    }[];
+  }
+
+  export interface ContentRatingsResponse {
+    id: number;
+    results: {
+      iso_3166_1: string;
+      rating: string;
+    }[];
+  }
+
   export interface SeasonDetailsResponse {
     _id: string;
     air_date: string;
@@ -562,6 +662,7 @@ namespace TMDbApi {
     vote_average: number;
     vote_count: number;
     aggregate_credits?: CreditsResponse;
+    content_ratings?: ContentRatingsResponse;
     external_ids?: {
       imdb_id?: string;
       freebase_mid?: string;
@@ -682,6 +783,7 @@ namespace TMDbApi {
     vote_average: number;
     vote_count: number;
     credits?: CreditsResponse;
+    release_dates?: ReleaseDatesResponse;
   }
 
   export interface Genre {

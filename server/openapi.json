@@ -2928,6 +2928,10 @@
                 },
                 "nullable": true
               },
+              "contentRating": {
+                "type": "string",
+                "nullable": true
+              },
               "seasons": {
                 "type": "array",
                 "items": {
@@ -3517,6 +3521,10 @@
                 "items": {
                   "$ref": "#/components/schemas/CastMember"
                 },
+                "nullable": true
+              },
+              "contentRating": {
+                "type": "string",
                 "nullable": true
               }
             },

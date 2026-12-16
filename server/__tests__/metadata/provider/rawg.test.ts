@@ -142,4 +142,6 @@ const detailsResult: MediaItemForProvider = {
   url: 'https://godofwar.playstation.com',
   developer: 'SIE Santa Monica Studio',
   platform: ['PC', 'PlayStation 4'],
+  // mock payload has no esrb_rating: fetched, none available
+  contentRating: '',
 };

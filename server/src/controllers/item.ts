@@ -86,6 +86,32 @@ export class MediaItemController {
       }
     }
 
+    // Lazy-fill content rating for items added before rating
+    // storage existed (null = never fetched; '' = provider had
+    // none, don't re-fetch). Books have no rating source.
+    // Failure leaves null so a later view retries; the badge
+    // just doesn't show meanwhile.
+    if (
+      refreshed &&
+      (refreshed.contentRating === null ||
+        refreshed.contentRating === undefined) &&
+      refreshed.mediaType !== 'book'
+    ) {
+      try {
+        const contentRating = await metadataProviders.contentRating(
+          refreshed
+        );
+        await mediaItemRepository.updateContentRating(
+          mediaItemId,
+          contentRating
+        );
+      } catch (error) {
+        logger.error(
+          `Content rating lookup failed for media item ${mediaItemId}: ${error}`
+        );
+      }
+    }
+
     const details = await mediaItemRepository.details({
       mediaItemId: mediaItemId,
       userId: userId,

@@ -152,6 +152,19 @@ class MediaItemRepository extends repository<MediaItemBase>({
       .where({ id: mediaItemId });
   }
 
+  /**
+   * Persist lazy-fetched content rating without touching
+   * anything else. '' records "fetched, none available".
+   */
+  public async updateContentRating(
+    mediaItemId: number,
+    contentRating: string
+  ) {
+    await Database.knex(this.tableName)
+      .update({ contentRating: contentRating })
+      .where({ id: mediaItemId });
+  }
+
   public async delete(where?: { id: number }) {
     const mediaItemId = where.id;
 

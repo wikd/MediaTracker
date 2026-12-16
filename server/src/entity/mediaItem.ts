@@ -68,6 +68,14 @@ export type MediaItemBase = ExternalIds & {
   needsDetails?: boolean;
   lockedAt?: number;
   cast?: CastMember[] | null;
+  /**
+   * Content rating badge text for the details-page hero (MPAA
+   * "PG-13", TV "TV-MA", ESRB "M", anime "18+"). null means
+   * "never fetched" (lazy-fetch on details request); '' means
+   * fetched and the provider had none (or the type has no
+   * rating, e.g. books), so it must not be re-fetched.
+   */
+  contentRating?: string | null;
 };
 
 export type MediaItemBaseWithSeasons = MediaItemBase & {
@@ -181,6 +189,7 @@ export const mediaItemColumns = <const>[
   'posterId',
   'backdropId',
   'cast',
+  'contentRating',
 ];
 
 export const mediaItemPosterPath = (

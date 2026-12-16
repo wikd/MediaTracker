@@ -737,7 +737,7 @@ export const DetailsPage: FunctionComponent = () => {
           <h1 className="text-2xl font-bold leading-tight break-words sm:text-3xl md:text-4xl">
             {mediaItem.title}
           </h1>
-          {facts.length > 0 && (
+          {(facts.length > 0 || mediaItem.contentRating) && (
             <div className="mt-1 text-sm opacity-70">
               {facts.map((fact, index) => (
                 <span key={index}>
@@ -745,6 +745,11 @@ export const DetailsPage: FunctionComponent = () => {
                   {fact}
                 </span>
               ))}
+              {mediaItem.contentRating && (
+                <span className="inline-block px-[7px] py-px ml-2 align-middle text-[13px] font-bold tracking-wide border-[1.5px] border-current rounded">
+                  {mediaItem.contentRating}
+                </span>
+              )}
             </div>
           )}
           {releasedOrUndated && (
