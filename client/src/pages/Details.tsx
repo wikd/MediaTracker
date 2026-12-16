@@ -208,6 +208,264 @@ const Panel: FunctionComponent<{ title: ReactNode; children: ReactNode }> = (
 );
 
 
+const SectionHeading: FunctionComponent<{ children: ReactNode }> = (
+  props
+) => <h2 className="mb-3 text-lg font-semibold">{props.children}</h2>;
+
+const ProgressBar: FunctionComponent<{ fraction: number }> = (props) => (
+  <div className="h-1.5 mt-4 rounded-full bg-neutral-300 dark:bg-surface-border">
+    <div
+      className="h-full rounded-full bg-neutral-800 dark:bg-neutral-200"
+      style={{
+        width: `${Math.min(100, Math.max(0, props.fraction * 100))}%`,
+      }}
+    />
+  </div>
+);
+
+/**
+ * "Up next" card above the cast strip: for TV, the first unwatched
+ * released episode with still, description and a mark-watched
+ * button; for anime, episode progress (AniList has no per-episode
+ * descriptions/stills) with a +1 episode button. Hidden for other
+ * media types and when there is nothing up next.
+ */
+const UpNextCard: FunctionComponent<{
+  mediaItem: MediaItemDetailsResponse;
+}> = (props) => {
+  const { mediaItem } = props;
+  const [stillFailed, setStillFailed] = useState(false);
+
+  if (isTvShow(mediaItem)) {
+    const episode = mediaItem.firstUnwatchedEpisode;
+
+    if (!episode) {
+      return <></>;
+    }
+
+    const total = mediaItem.numberOfEpisodes || 0;
+    const watched = Math.max(0, total - (mediaItem.unseenEpisodesCount || 0));
+    const still = episode.externalStillUrl || mediaItem.backdrop;
+    const meta: ReactNode[] = [];
+    if (episode.runtime > 0) {
+      meta.push(
+        <FormatDuration
+          key="runtime"
+          milliseconds={episode.runtime * 60 * 1000}
+        />
+      );
+    }
+    if (episode.releaseDate) {
+      meta.push(
+        <Trans key="aired">
+          Aired {parseISO(episode.releaseDate).toLocaleDateString()}
+        </Trans>
+      );
+    }
+
+    return (
+      <div className="px-4 mt-10 sm:px-6">
+        <SectionHeading>
+          <Trans>Up next</Trans>
+        </SectionHeading>
+        <div className="flex flex-col gap-4 p-4 border rounded-xl sm:flex-row sm:gap-5 border-neutral-300 dark:border-surface-border dark:bg-surface bg-neutral-50">
+          <div className="relative overflow-hidden rounded-lg shrink-0 sm:w-56 aspect-video bg-neutral-200 dark:bg-[#1e1f22]">
+            {still && !stillFailed ? (
+              <img
+                src={still}
+                alt=""
+                draggable="false"
+                onError={() => setStillFailed(true)}
+                className="absolute inset-0 object-cover w-full h-full"
+              />
+            ) : (
+              <div className="absolute inset-0 bg-gradient-to-br from-neutral-300 via-neutral-200 to-neutral-100 dark:from-[#1e1f22] dark:via-surface dark:to-[#101012]" />
+            )}
+          </div>
+          <div className="min-w-0 grow">
+            <div className="text-xs tracking-widest uppercase opacity-60">
+              <Trans>
+                Season {episode.seasonNumber} · Episode{' '}
+                {episode.episodeNumber}
+              </Trans>
+            </div>
+            <h3 className="mt-1 text-xl font-semibold">{episode.title}</h3>
+            {meta.length > 0 && (
+              <div className="mt-0.5 text-sm opacity-70">
+                {meta.map((item, index) => (
+                  <span key={index}>
+                    {index > 0 && <span className="mx-1.5">·</span>}
+                    {item}
+                  </span>
+                ))}
+              </div>
+            )}
+            {episode.description && (
+              <p className="mt-2 text-sm leading-relaxed whitespace-pre-wrap opacity-95">
+                {episode.description}
+              </p>
+            )}
+            <div className="flex flex-wrap gap-3 mt-4">
+              <Modal
+                openModal={(openModal) => (
+                  <div className="text-sm btn-blue" onClick={openModal}>
+                    ✓ <Trans>Mark watched</Trans>
+                  </div>
+                )}
+              >
+                {(closeModal) => (
+                  <SelectSeenDate
+                    mediaItem={mediaItem}
+                    episode={episode}
+                    closeModal={closeModal}
+                  />
+                )}
+              </Modal>
+              <Link
+                to={`/seasons/${mediaItem.id}`}
+                className="text-sm btn"
+              >
+                <Trans>All episodes</Trans>
+              </Link>
+            </div>
+            {total > 0 && <ProgressBar fraction={watched / total} />}
+          </div>
+        </div>
+      </div>
+    );
+  }
+
+  if (isAnime(mediaItem)) {
+    const total = mediaItem.numberOfEpisodes || 0;
+    const progress = mediaItem.progress ?? 0;
+
+    if (!total || progress >= 1 || mediaItem.seen) {
+      return <></>;
+    }
+
+    const watched = Math.min(total, Math.round(progress * total));
+    const nextEpisode = watched + 1;
+
+    return (
+      <div className="px-4 mt-10 sm:px-6">
+        <SectionHeading>
+          <Trans>Up next</Trans>
+        </SectionHeading>
+        <div className="p-4 border rounded-xl border-neutral-300 dark:border-surface-border dark:bg-surface bg-neutral-50">
+          <div className="text-xs tracking-widest uppercase opacity-60">
+            <Trans>
+              Episode {nextEpisode} of {total}
+            </Trans>
+          </div>
+          <h3 className="mt-1 text-xl font-semibold">{mediaItem.title}</h3>
+          <div className="mt-0.5 text-sm opacity-70">
+            <Plural
+              value={watched}
+              one="1 episode watched"
+              other="# episodes watched"
+            />
+          </div>
+          <div className="flex flex-wrap gap-3 mt-4">
+            <div
+              className="text-sm btn-blue"
+              onClick={() =>
+                addToProgress({
+                  mediaItemId: mediaItem.id,
+                  progress: nextEpisode / total,
+                })
+              }
+            >
+              ✓ <Trans>Mark episode {nextEpisode} watched</Trans>
+            </div>
+            <SetProgressButton mediaItem={mediaItem} />
+          </div>
+          <ProgressBar fraction={watched / total} />
+        </div>
+      </div>
+    );
+  }
+
+  return <></>;
+};
+
+const CastMemberCard: FunctionComponent<{
+  name: string;
+  character?: string | null;
+  imageUrl?: string | null;
+}> = (props) => {
+  const [imageFailed, setImageFailed] = useState(false);
+  const initials = props.name
+    .split(' ')
+    .filter(Boolean)
+    .slice(0, 2)
+    .map((part) => part[0])
+    .join('')
+    .toUpperCase();
+
+  return (
+    <div className="w-24 text-center shrink-0">
+      <div className="relative flex items-center justify-center overflow-hidden border rounded-xl aspect-[4/5] border-neutral-300 dark:border-surface-border bg-neutral-200 dark:bg-[#1e1f22]">
+        {props.imageUrl && !imageFailed ? (
+          <img
+            src={props.imageUrl}
+            alt={props.name}
+            draggable="false"
+            loading="lazy"
+            onError={() => setImageFailed(true)}
+            className="absolute inset-0 object-cover w-full h-full"
+          />
+        ) : (
+          <span className="text-2xl font-bold text-neutral-500 dark:text-neutral-400">
+            {initials}
+          </span>
+        )}
+      </div>
+      <div className="mt-2 text-sm font-medium leading-tight">
+        {props.name}
+      </div>
+      {props.character && (
+        <div className="mt-0.5 text-xs leading-tight opacity-60">
+          {props.character}
+        </div>
+      )}
+    </div>
+  );
+};
+
+/**
+ * Horizontally scrollable cast strip (headshot, name, character).
+ * Movies/TV from TMDB credits, anime characters + voice actors
+ * from AniList; hidden when the item has no cast data (games,
+ * books, or provider had none).
+ */
+const CastStrip: FunctionComponent<{
+  mediaItem: MediaItemDetailsResponse;
+}> = (props) => {
+  const { mediaItem } = props;
+
+  if (!mediaItem.cast || mediaItem.cast.length === 0) {
+    return <></>;
+  }
+
+  return (
+    <div className="px-4 mt-10 sm:px-6">
+      <SectionHeading>
+        <Trans>Cast</Trans>
+      </SectionHeading>
+      <div className="flex gap-4 pb-2 overflow-x-auto">
+        {mediaItem.cast.map((member, index) => (
+          <CastMemberCard
+            key={`${member.name}-${index}`}
+            name={member.name}
+            character={member.character}
+            imageUrl={member.imageUrl}
+          />
+        ))}
+      </div>
+    </div>
+  );
+};
+
 /** Horizontally scrollable strip of similar items from the item's
  * metadata provider. Cards reuse GridItem, so they link to the
  * item's details page and offer the usual watchlist / mark-as-seen
@@ -689,16 +947,10 @@ export const DetailsPage: FunctionComponent = () => {
             {mediaItem.upcomingEpisode.title}
           </div>
         )}
-        {mediaItem.firstUnwatchedEpisode && (
-          <div className="flex mt-3 font-bold">
-            <Trans>First unwatched episode</Trans>:{' '}
-            {formatEpisodeNumber(mediaItem.firstUnwatchedEpisode)}{' '}
-            {mediaItem.firstUnwatchedEpisode.title}
-            <MarkAsSeenFirstUnwatchedEpisode mediaItem={mediaItem} />
-          </div>
-        )}
       </div>
 
+      <UpNextCard mediaItem={mediaItem} />
+      <CastStrip mediaItem={mediaItem} />
       <SimilarStrip mediaItem={mediaItem} />
     </div>
   );
@@ -790,29 +1042,3 @@ const SetProgressButton: FunctionComponent<{
   );
 };
 
-const MarkAsSeenFirstUnwatchedEpisode: FunctionComponent<{
-  mediaItem: MediaItemDetailsResponse;
-}> = (props) => {
-  const { mediaItem } = props;
-
-  return (
-    <Modal
-      openModal={(openModal) => (
-        <span
-          className="ml-1 font-bold cursor-pointer select-none material-icons text-emerald-800"
-          onClick={() => openModal()}
-        >
-          check
-        </span>
-      )}
-    >
-      {(closeModal) => (
-        <SelectSeenDate
-          mediaItem={mediaItem}
-          episode={mediaItem.firstUnwatchedEpisode}
-          closeModal={closeModal}
-        />
-      )}
-    </Modal>
-  );
-};

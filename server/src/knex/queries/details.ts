@@ -1,7 +1,11 @@
 import _ from 'lodash';
 import { parseISO } from 'date-fns';
 
-import { MediaItemBase, MediaItemDetailsResponse } from 'src/entity/mediaItem';
+import {
+  MediaItemBase,
+  MediaItemDetailsResponse,
+  parseCast,
+} from 'src/entity/mediaItem';
 import { TvEpisode, TvEpisodeFilters } from 'src/entity/tvepisode';
 import { UserRating, UserRatingFilters } from 'src/entity/userRating';
 import { TvSeason } from 'src/entity/tvseason';
@@ -199,6 +203,7 @@ export const getDetailsKnex = async (params: {
 
   return {
     ...mediaItem,
+    cast: parseCast(mediaItem.cast),
     platform: mediaItem.platform
       ? JSON.parse(mediaItem.platform as unknown as string)
       : null,

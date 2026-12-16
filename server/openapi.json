@@ -2921,6 +2921,13 @@
                 "type": "boolean",
                 "nullable": true
               },
+              "cast": {
+                "type": "array",
+                "items": {
+                  "$ref": "#/components/schemas/CastMember"
+                },
+                "nullable": true
+              },
               "seasons": {
                 "type": "array",
                 "items": {
@@ -3040,6 +3047,25 @@
               "lists"
             ]
           }
+        ]
+      },
+      "CastMember": {
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string"
+          },
+          "character": {
+            "type": "string",
+            "nullable": true
+          },
+          "imageUrl": {
+            "type": "string",
+            "nullable": true
+          }
+        },
+        "required": [
+          "name"
         ]
       },
       "TvSeason": {
@@ -3186,6 +3212,10 @@
           },
           "runtime": {
             "type": "number",
+            "nullable": true
+          },
+          "externalStillUrl": {
+            "type": "string",
             "nullable": true
           },
           "seenHistory": {
@@ -3476,6 +3506,13 @@
               },
               "needsDetails": {
                 "type": "boolean",
+                "nullable": true
+              },
+              "cast": {
+                "type": "array",
+                "items": {
+                  "$ref": "#/components/schemas/CastMember"
+                },
                 "nullable": true
               }
             },

@@ -272,6 +272,43 @@ Media types are now `movie`, `tv`, `anime`, `video_game`, `book`
   (server + client) then root `npm run lint` (client eslint+tsc, then
   server eslint+tsc) — all pass. Server suite 236/236.
 
+## Up-next episode card + cast strip (2026-12-16)
+
+Details page, above the Similar strip, in this order: "Up next"
+episode card, then Cast strip (mockup A).
+
+- Cast storage: JSON text column `mediaItem.cast` (migration
+  `20261216000000_castAndEpisodeStill`, additive only — no
+  dropColumn/table rebuilds, see the anime migration note).
+  `null` = never fetched, `[]` = provider had none. Existing items
+  lazy-fill on first details view (controller fetches via the
+  item's provider and persists with `updateCast`; failure leaves
+  the strip hidden, never a 500). Metadata refresh also updates
+  cast because provider `details()` now includes it.
+- Sources: TMDB movie `credits` / TV `aggregate_credits`
+  (top 15 billed, actor + character + w185 profile image);
+  AniList characters (character name/image primary, Japanese
+  voice actor as the secondary line). Games/books have no cast
+  section.
+- Episode stills: `episode.externalStillUrl` (additive column),
+  filled from TMDB `still_path` (w500) plus episode runtime on
+  metadata refresh; existing episodes get stills on their next
+  refresh, and the card falls back to the show backdrop until
+  then. Up-next data itself (`firstUnwatchedEpisode`,
+  unseen/total counts) already came from the details query.
+- Anime has no per-episode descriptions/stills on AniList, so its
+  card shows episode progress (next episode N of total, watched
+  count, progress bar) with a "Mark episode N watched" button
+  that advances progress by one episode; hidden when finished.
+  TV card's Mark watched uses the existing SelectSeenDate flow.
+- The old "First unwatched episode" text pointer was removed
+  (the card replaces it); the upcoming-episode pointer remains.
+- `cast` is excluded from list/search item queries so it only
+  ships with details responses.
+- Tests: cast provider mapping + storage/details round-trip +
+  FK-safe migration test; suite 247/247, client build and
+  eslint/tsc clean.
+
 ## Remaining
 
 - [ ] Docker image publishing via GitHub Actions (build is slow: libvips

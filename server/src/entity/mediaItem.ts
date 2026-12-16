@@ -19,6 +19,20 @@ export type ExternalIds = {
   goodreadsId?: number;
 };
 
+/**
+ * One cast member for the details-page cast strip. For movies/TV
+ * this is actor name + character; for anime it is character name +
+ * voice actor (AniList has no actor/character distinction the
+ * other way round). Stored as JSON in mediaItem.cast; null means
+ * "never fetched" (lazy-fetch on details request), [] means the
+ * provider had no cast data.
+ */
+export type CastMember = {
+  name: string;
+  character?: string | null;
+  imageUrl?: string | null;
+};
+
 export type MediaItemBase = ExternalIds & {
   id?: number;
   numberOfSeasons?: number;
@@ -48,6 +62,7 @@ export type MediaItemBase = ExternalIds & {
   numberOfPages?: number;
   needsDetails?: boolean;
   lockedAt?: number;
+  cast?: CastMember[] | null;
 };
 
 export type MediaItemBaseWithSeasons = MediaItemBase & {
@@ -160,6 +175,7 @@ export const mediaItemColumns = <const>[
   'externalBackdropUrl',
   'posterId',
   'backdropId',
+  'cast',
 ];
 
 export const mediaItemPosterPath = (
@@ -186,4 +202,28 @@ export const seasonPosterPath = (
     seasonId: seasonId.toString(),
     size: size,
   })}`;
+};
+
+/**
+ * Cast is stored as JSON text. null (never fetched) stays null so
+ * the details controller knows to lazy-fetch; a stored '[]' means
+ * the provider had no cast and must not be re-fetched every view.
+ */
+export const parseCast = (
+  value: CastMember[] | string | null | undefined
+): CastMember[] | null => {
+  if (value === null || value === undefined) {
+    return null;
+  }
+
+  if (Array.isArray(value)) {
+    return value;
+  }
+
+  try {
+    const parsed = JSON.parse(value);
+    return Array.isArray(parsed) ? parsed : null;
+  } catch {
+    return null;
+  }
 };

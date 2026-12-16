@@ -1,5 +1,6 @@
 import axios from 'axios';
 import { TMDbMovie, TMDbTv } from 'src/metadata/provider/tmdb';
+import { MediaItemForProvider } from 'src/entity/mediaItem';
 import { clearDatabase, runMigrations } from '__tests__/__utils__/utils';
 
 import movieSearchResponse from './mock/tmdb/movieSearchResponse.json';
@@ -347,7 +348,7 @@ const tvSearchResult = [
   },
 ] as unknown;
 
-const tvDetailsResult = {
+const tvDetailsResult: MediaItemForProvider = {
   source: 'tmdb',
   mediaType: 'tv',
   title: 'Lost',
@@ -391,6 +392,7 @@ const tvDetailsResult = {
           releaseDate: '2005-04-27',
           isSpecialEpisode: true,
           tmdbId: 334044,
+          externalStillUrl: 'https://image.tmdb.org/t/p/w500/jf82XoC6gl9bTLGH2w5cRFKGlyF.jpg',
         },
         {
           title: 'Destination Lost',
@@ -401,6 +403,7 @@ const tvDetailsResult = {
           releaseDate: '2005-09-21',
           isSpecialEpisode: true,
           tmdbId: 334045,
+          externalStillUrl: 'https://image.tmdb.org/t/p/w500/eYM7w3EenrC41ckfmyJNloxK9n4.jpg',
         },
         {
           title: 'Revelations',
@@ -411,6 +414,7 @@ const tvDetailsResult = {
           releaseDate: '2006-01-11',
           isSpecialEpisode: true,
           tmdbId: 334046,
+          externalStillUrl: 'https://image.tmdb.org/t/p/w500/yN6uVKLaUtdV6ufuQ9emJhw3OG8.jpg',
         },
         {
           title: 'Reckoning',
@@ -421,6 +425,7 @@ const tvDetailsResult = {
           releaseDate: '2006-04-26',
           isSpecialEpisode: true,
           tmdbId: 334047,
+          externalStillUrl: 'https://image.tmdb.org/t/p/w500/goUi4ETyoG29zv9QSngGnmSWQem.jpg',
         },
         {
           title: 'The Lost Survival Guide',
@@ -431,6 +436,7 @@ const tvDetailsResult = {
           releaseDate: '2006-09-02',
           isSpecialEpisode: true,
           tmdbId: 334048,
+          externalStillUrl: 'https://image.tmdb.org/t/p/w500/3shJOztieEfSXGJe8EjsuAQmYMF.jpg',
         },
         {
           title: 'A Tale Of Survival',
@@ -440,6 +446,7 @@ const tvDetailsResult = {
           releaseDate: '2006-09-27',
           isSpecialEpisode: true,
           tmdbId: 334049,
+          externalStillUrl: 'https://image.tmdb.org/t/p/w500/zqWv7TRzrVQKb33pfIYwekXyZrs.jpg',
         },
         {
           title: 'Survivor Guide',
@@ -449,6 +456,7 @@ const tvDetailsResult = {
           releaseDate: '2007-02-07',
           isSpecialEpisode: true,
           tmdbId: 333923,
+          externalStillUrl: 'https://image.tmdb.org/t/p/w500/6K3tYVDWt4RxHLFYEvfaK5dnWFa.jpg',
         },
         {
           title: 'The Answers',
@@ -459,6 +467,7 @@ const tvDetailsResult = {
           releaseDate: '2007-05-17',
           isSpecialEpisode: true,
           tmdbId: 334050,
+          externalStillUrl: 'https://image.tmdb.org/t/p/w500/b6knhkka6zv2IEqEaAgBtv1MbDo.jpg',
         },
         {
           title: 'Past, Present & Future',
@@ -469,6 +478,7 @@ const tvDetailsResult = {
           releaseDate: '2008-01-31',
           isSpecialEpisode: true,
           tmdbId: 334051,
+          externalStillUrl: 'https://image.tmdb.org/t/p/w500/yC9ae5gia48XsrhCrUReXSRASt8.jpg',
         },
         {
           title: 'Destiny Calls',
@@ -479,6 +489,7 @@ const tvDetailsResult = {
           releaseDate: '2009-01-21',
           isSpecialEpisode: true,
           tmdbId: 334052,
+          externalStillUrl: 'https://image.tmdb.org/t/p/w500/wTSaODto4pzc4xWTSRQl3WWyxaS.jpg',
         },
         {
           title: 'The Story of the Oceanic 6',
@@ -489,6 +500,7 @@ const tvDetailsResult = {
           releaseDate: '2009-04-22',
           isSpecialEpisode: true,
           tmdbId: 334053,
+          externalStillUrl: 'https://image.tmdb.org/t/p/w500/qsUmZx78Sgk0PjypZWPQfjGJf7v.jpg',
         },
         {
           title: 'A Journey in Time',
@@ -499,6 +511,7 @@ const tvDetailsResult = {
           releaseDate: '2009-05-13',
           isSpecialEpisode: true,
           tmdbId: 334054,
+          externalStillUrl: 'https://image.tmdb.org/t/p/w500/hMMzXBTaYJkDu7DJWmXhEh3IZaz.jpg',
         },
         {
           title: 'Final Chapter',
@@ -508,6 +521,7 @@ const tvDetailsResult = {
           releaseDate: '2010-02-02',
           isSpecialEpisode: true,
           tmdbId: 334056,
+          externalStillUrl: 'https://image.tmdb.org/t/p/w500/wVGo7Rei0u5wTfZ51VtYECB7Vtg.jpg',
         },
         {
           title: 'The Final Journey',
@@ -518,6 +532,7 @@ const tvDetailsResult = {
           releaseDate: '2010-05-23',
           isSpecialEpisode: true,
           tmdbId: 334055,
+          externalStillUrl: 'https://image.tmdb.org/t/p/w500/hcBg0Lhl1d2yABfrIvRCX1LuHWq.jpg',
         },
         {
           title: 'Aloha to Lost',
@@ -528,6 +543,7 @@ const tvDetailsResult = {
           releaseDate: '2010-05-23',
           isSpecialEpisode: true,
           tmdbId: 334057,
+          externalStillUrl: 'https://image.tmdb.org/t/p/w500/5agoGOCuDvXbbFO6DzwUUXMHZfG.jpg',
         },
         {
           title: 'New Man In Charge',
@@ -538,6 +554,7 @@ const tvDetailsResult = {
           releaseDate: '2010-08-24',
           isSpecialEpisode: true,
           tmdbId: 334058,
+          externalStillUrl: 'https://image.tmdb.org/t/p/w500/lgkcAl7n96MPwioiZ6wxmmkRRyH.jpg',
         },
         {
           title: 'Missing Pieces (1): The Watch',
@@ -548,6 +565,7 @@ const tvDetailsResult = {
           releaseDate: '2007-11-12',
           isSpecialEpisode: true,
           tmdbId: 334059,
+          externalStillUrl: 'https://image.tmdb.org/t/p/w500/gAcMiS8eKfPowCvDcxH8fm1hMFD.jpg',
         },
         {
           title: 'Missing Pieces (2): The Adventures of Hurley and Frogurt',
@@ -558,6 +576,7 @@ const tvDetailsResult = {
           releaseDate: '2007-11-19',
           isSpecialEpisode: true,
           tmdbId: 334060,
+          externalStillUrl: 'https://image.tmdb.org/t/p/w500/63a7H54j0xgciCC51KE6cqAWdDA.jpg',
         },
         {
           title: 'Missing Pieces (3): King of the Castle',
@@ -568,6 +587,7 @@ const tvDetailsResult = {
           releaseDate: '2007-11-27',
           isSpecialEpisode: true,
           tmdbId: 334061,
+          externalStillUrl: 'https://image.tmdb.org/t/p/w500/wz6cEilIrSA2nEpaBvNcbQXHpny.jpg',
         },
         {
           title: 'Missing Pieces (4): The Deal',
@@ -578,6 +598,7 @@ const tvDetailsResult = {
           releaseDate: '2007-12-03',
           isSpecialEpisode: true,
           tmdbId: 334062,
+          externalStillUrl: 'https://image.tmdb.org/t/p/w500/4kBJRKcctQ0arWfN8o8nktrQmyI.jpg',
         },
         {
           title: 'Missing Pieces (5): Operation: Sleeper',
@@ -588,6 +609,7 @@ const tvDetailsResult = {
           releaseDate: '2007-12-10',
           isSpecialEpisode: true,
           tmdbId: 334063,
+          externalStillUrl: 'https://image.tmdb.org/t/p/w500/3Bp70UhnqryTpQkC9R75IDj64LX.jpg',
         },
         {
           title: 'Missing Pieces (6): Room 23',
@@ -598,6 +620,7 @@ const tvDetailsResult = {
           releaseDate: '2007-12-17',
           isSpecialEpisode: true,
           tmdbId: 334064,
+          externalStillUrl: 'https://image.tmdb.org/t/p/w500/tYDNjZj9LtXvrnVmFo0LRMktkAw.jpg',
         },
         {
           title: 'Missing Pieces (7): Arzt & Crafts',
@@ -608,6 +631,7 @@ const tvDetailsResult = {
           releaseDate: '2007-12-24',
           isSpecialEpisode: true,
           tmdbId: 334065,
+          externalStillUrl: 'https://image.tmdb.org/t/p/w500/h8pd33goZ2nf2rmhkwqeTxo1gH1.jpg',
         },
         {
           title: 'Missing Pieces (8): Buried Secrets',
@@ -618,6 +642,7 @@ const tvDetailsResult = {
           releaseDate: '2007-12-30',
           isSpecialEpisode: true,
           tmdbId: 334066,
+          externalStillUrl: 'https://image.tmdb.org/t/p/w500/vhfA3Ok5NIllbn3lwME8mc8BTqn.jpg',
         },
         {
           title: 'Missing Pieces (9): Tropical Depression',
@@ -628,6 +653,7 @@ const tvDetailsResult = {
           releaseDate: '2008-01-07',
           isSpecialEpisode: true,
           tmdbId: 334067,
+          externalStillUrl: 'https://image.tmdb.org/t/p/w500/xjrWWGsL3wXMiBYg7rkIdcDSzhr.jpg',
         },
         {
           title: 'Missing Pieces (10): Jack, Meet Ethan. Ethan? Jack',
@@ -638,6 +664,7 @@ const tvDetailsResult = {
           releaseDate: '2008-01-14',
           isSpecialEpisode: true,
           tmdbId: 334068,
+          externalStillUrl: 'https://image.tmdb.org/t/p/w500/wOR3cWR5LDbWsXaybAJFm6x9hWZ.jpg',
         },
         {
           title:
@@ -649,6 +676,7 @@ const tvDetailsResult = {
           releaseDate: '2008-01-24',
           isSpecialEpisode: true,
           tmdbId: 334069,
+          externalStillUrl: 'https://image.tmdb.org/t/p/w500/u7QjURYupNeQQfGVXgcNtp98AkW.jpg',
         },
         {
           title: 'Missing Pieces (12): The Envelope',
@@ -659,6 +687,7 @@ const tvDetailsResult = {
           releaseDate: '2008-01-28',
           isSpecialEpisode: true,
           tmdbId: 334070,
+          externalStillUrl: 'https://image.tmdb.org/t/p/w500/5oHtBFXWe2RPVFAXFLWH7ayOJLh.jpg',
         },
         {
           title: 'Missing Pieces (13): So It Begins',
@@ -669,6 +698,7 @@ const tvDetailsResult = {
           releaseDate: '2008-02-04',
           isSpecialEpisode: true,
           tmdbId: 334071,
+          externalStillUrl: 'https://image.tmdb.org/t/p/w500/qI0AJclfkCdzDerZXF8Ahfr7Qkb.jpg',
         },
         {
           title: 'Deleted Scenes from Lost - Comic Con 2011',
@@ -731,6 +761,7 @@ const tvDetailsResult = {
           releaseDate: '2004-09-22',
           isSpecialEpisode: false,
           tmdbId: 333924,
+          externalStillUrl: 'https://image.tmdb.org/t/p/w500/eXLwKhKENFQVfMSo4Zx9cUgKvY1.jpg',
         },
         {
           title: 'Pilot (2)',
@@ -741,6 +772,7 @@ const tvDetailsResult = {
           releaseDate: '2004-09-29',
           isSpecialEpisode: false,
           tmdbId: 333946,
+          externalStillUrl: 'https://image.tmdb.org/t/p/w500/bqYBx52UHGSX1ZR7LPmNZOq4ld1.jpg',
         },
         {
           title: 'Tabula Rasa',
@@ -751,6 +783,7 @@ const tvDetailsResult = {
           releaseDate: '2004-10-06',
           isSpecialEpisode: false,
           tmdbId: 333925,
+          externalStillUrl: 'https://image.tmdb.org/t/p/w500/k40ggGUzuqC8ZJK26Bua6Jq36dq.jpg',
         },
         {
           title: 'Walkabout',
@@ -761,6 +794,7 @@ const tvDetailsResult = {
           releaseDate: '2004-10-13',
           isSpecialEpisode: false,
           tmdbId: 333926,
+          externalStillUrl: 'https://image.tmdb.org/t/p/w500/lpog1xSyq1yNrXSefWUPydby4V6.jpg',
         },
         {
           title: 'White Rabbit',
@@ -771,6 +805,7 @@ const tvDetailsResult = {
           releaseDate: '2004-10-20',
           isSpecialEpisode: false,
           tmdbId: 333927,
+          externalStillUrl: 'https://image.tmdb.org/t/p/w500/k0RV7jFua5gCij9XVtMzktPfdZJ.jpg',
         },
         {
           title: 'House of the Rising Sun',
@@ -781,6 +816,7 @@ const tvDetailsResult = {
           releaseDate: '2004-10-27',
           isSpecialEpisode: false,
           tmdbId: 333930,
+          externalStillUrl: 'https://image.tmdb.org/t/p/w500/woaJSMRdgAHJ7ypJpev8ifzDwWy.jpg',
         },
         {
           title: 'The Moth',
@@ -791,6 +827,7 @@ const tvDetailsResult = {
           releaseDate: '2004-11-03',
           isSpecialEpisode: false,
           tmdbId: 333929,
+          externalStillUrl: 'https://image.tmdb.org/t/p/w500/jN5fglSF6jSarNdCLBJJKL4kVoC.jpg',
         },
         {
           title: 'Confidence Man',
@@ -801,6 +838,7 @@ const tvDetailsResult = {
           releaseDate: '2004-11-10',
           isSpecialEpisode: false,
           tmdbId: 333928,
+          externalStillUrl: 'https://image.tmdb.org/t/p/w500/xroDCXWWjKPHtSg69bSbZG6MvcC.jpg',
         },
         {
           title: 'Solitary',
@@ -811,6 +849,7 @@ const tvDetailsResult = {
           releaseDate: '2004-11-17',
           isSpecialEpisode: false,
           tmdbId: 333945,
+          externalStillUrl: 'https://image.tmdb.org/t/p/w500/sVn1cJriu99KtVTwsECAPTgy4DI.jpg',
         },
         {
           title: 'Raised by Another',
@@ -821,6 +860,7 @@ const tvDetailsResult = {
           releaseDate: '2004-12-01',
           isSpecialEpisode: false,
           tmdbId: 333931,
+          externalStillUrl: 'https://image.tmdb.org/t/p/w500/hbDNNhaIdRzpzvPufzuc0OTPtJC.jpg',
         },
         {
           title: 'All the Best Cowboys Have Daddy Issues',
@@ -831,6 +871,7 @@ const tvDetailsResult = {
           releaseDate: '2004-12-08',
           isSpecialEpisode: false,
           tmdbId: 333932,
+          externalStillUrl: 'https://image.tmdb.org/t/p/w500/g8VMTXUpnwOzZjDGWyCsCTpWPQX.jpg',
         },
         {
           title: 'Whatever the Case May Be',
@@ -841,6 +882,7 @@ const tvDetailsResult = {
           releaseDate: '2005-01-05',
           isSpecialEpisode: false,
           tmdbId: 333933,
+          externalStillUrl: 'https://image.tmdb.org/t/p/w500/xVns1EQcjw90VLEN46vYKSkIiog.jpg',
         },
         {
           title: 'Hearts and Minds',
@@ -851,6 +893,7 @@ const tvDetailsResult = {
           releaseDate: '2005-01-12',
           isSpecialEpisode: false,
           tmdbId: 333934,
+          externalStillUrl: 'https://image.tmdb.org/t/p/w500/8P5U4BW6GVuYDqOrIMna3v2W1li.jpg',
         },
         {
           title: 'Special',
@@ -861,6 +904,7 @@ const tvDetailsResult = {
           releaseDate: '2005-01-19',
           isSpecialEpisode: false,
           tmdbId: 333935,
+          externalStillUrl: 'https://image.tmdb.org/t/p/w500/heeisJLRBX206UshoebfPZuIpsL.jpg',
         },
         {
           title: 'Homecoming',
@@ -871,6 +915,7 @@ const tvDetailsResult = {
           releaseDate: '2005-02-09',
           isSpecialEpisode: false,
           tmdbId: 333936,
+          externalStillUrl: 'https://image.tmdb.org/t/p/w500/7M7OxZsT5uPjJAWrCzLnuHgxhmj.jpg',
         },
         {
           title: 'Outlaws',
@@ -881,6 +926,7 @@ const tvDetailsResult = {
           releaseDate: '2005-02-16',
           isSpecialEpisode: false,
           tmdbId: 333937,
+          externalStillUrl: 'https://image.tmdb.org/t/p/w500/jqmzqDBFstA1fwIEMXJASzNeNvd.jpg',
         },
         {
           title: '...In Translation',
@@ -891,6 +937,7 @@ const tvDetailsResult = {
           releaseDate: '2005-02-23',
           isSpecialEpisode: false,
           tmdbId: 333938,
+          externalStillUrl: 'https://image.tmdb.org/t/p/w500/7BZ9Rvz32GyttdTwhseoE1r8rk1.jpg',
         },
         {
           title: 'Numbers',
@@ -901,6 +948,7 @@ const tvDetailsResult = {
           releaseDate: '2005-03-02',
           isSpecialEpisode: false,
           tmdbId: 333939,
+          externalStillUrl: 'https://image.tmdb.org/t/p/w500/hTjH0KllbUTKFwzUYI2VcVVHrWt.jpg',
         },
         {
           title: 'Deus Ex Machina',
@@ -911,6 +959,7 @@ const tvDetailsResult = {
           releaseDate: '2005-03-30',
           isSpecialEpisode: false,
           tmdbId: 333940,
+          externalStillUrl: 'https://image.tmdb.org/t/p/w500/8qVAbZ965t9ZzD9AW8xnnBtlCbR.jpg',
         },
         {
           title: 'Do No Harm',
@@ -921,6 +970,7 @@ const tvDetailsResult = {
           releaseDate: '2005-04-06',
           isSpecialEpisode: false,
           tmdbId: 333941,
+          externalStillUrl: 'https://image.tmdb.org/t/p/w500/3ScNGr3o3ib7xiqY5RMhRDvntF1.jpg',
         },
         {
           title: 'The Greater Good',
@@ -931,6 +981,7 @@ const tvDetailsResult = {
           releaseDate: '2005-05-04',
           isSpecialEpisode: false,
           tmdbId: 333942,
+          externalStillUrl: 'https://image.tmdb.org/t/p/w500/mbr2s3MYP84Hyr4Ytes4BgFZ8d1.jpg',
         },
         {
           title: 'Born to Run',
@@ -941,6 +992,7 @@ const tvDetailsResult = {
           releaseDate: '2005-05-11',
           isSpecialEpisode: false,
           tmdbId: 333943,
+          externalStillUrl: 'https://image.tmdb.org/t/p/w500/ePqAvIUyBM36lMiRYYmDwAnCrJ3.jpg',
         },
         {
           title: 'Exodus (1)',
@@ -951,6 +1003,7 @@ const tvDetailsResult = {
           releaseDate: '2005-05-18',
           isSpecialEpisode: false,
           tmdbId: 333944,
+          externalStillUrl: 'https://image.tmdb.org/t/p/w500/qC11pq2ne0kHPcUpBuDfEJkTjqZ.jpg',
         },
         {
           title: 'Exodus (2)',
@@ -961,6 +1014,7 @@ const tvDetailsResult = {
           releaseDate: '2005-05-25',
           isSpecialEpisode: false,
           tmdbId: 333947,
+          externalStillUrl: 'https://image.tmdb.org/t/p/w500/wwM0ChqJGtrvxTzAxqy2bkNlYwU.jpg',
         },
       ],
     },
@@ -986,6 +1040,7 @@ const tvDetailsResult = {
           releaseDate: '2005-09-21',
           isSpecialEpisode: false,
           tmdbId: 333948,
+          externalStillUrl: 'https://image.tmdb.org/t/p/w500/yY6qiAWvdW7FxkyeJvMXXGAMbid.jpg',
         },
         {
           title: 'Adrift',
@@ -996,6 +1051,7 @@ const tvDetailsResult = {
           releaseDate: '2005-09-28',
           isSpecialEpisode: false,
           tmdbId: 333949,
+          externalStillUrl: 'https://image.tmdb.org/t/p/w500/AheHKR5o48jTm4Ot2MfZu11dDkr.jpg',
         },
         {
           title: 'Orientation',
@@ -1006,6 +1062,7 @@ const tvDetailsResult = {
           releaseDate: '2005-10-05',
           isSpecialEpisode: false,
           tmdbId: 333950,
+          externalStillUrl: 'https://image.tmdb.org/t/p/w500/kk6qZKuisH0mJ7OhiaXY1Te7wMU.jpg',
         },
         {
           title: 'Everybody Hates Hugo',
@@ -1016,6 +1073,7 @@ const tvDetailsResult = {
           releaseDate: '2005-10-12',
           isSpecialEpisode: false,
           tmdbId: 333951,
+          externalStillUrl: 'https://image.tmdb.org/t/p/w500/g2TZ4Tz3N3Rx6Tc7zJGleMcIukf.jpg',
         },
         {
           title: '...And Found',
@@ -1026,6 +1084,7 @@ const tvDetailsResult = {
           releaseDate: '2005-10-19',
           isSpecialEpisode: false,
           tmdbId: 333952,
+          externalStillUrl: 'https://image.tmdb.org/t/p/w500/iwv2hiCbVy2GE3BsQFS75TUWOtn.jpg',
         },
         {
           title: 'Abandoned',
@@ -1036,6 +1095,7 @@ const tvDetailsResult = {
           releaseDate: '2005-11-09',
           isSpecialEpisode: false,
           tmdbId: 333953,
+          externalStillUrl: 'https://image.tmdb.org/t/p/w500/88Zve3PgPLzxT8kQjCkJlCp3X9M.jpg',
         },
         {
           title: 'The Other 48 Days',
@@ -1046,6 +1106,7 @@ const tvDetailsResult = {
           releaseDate: '2005-11-16',
           isSpecialEpisode: false,
           tmdbId: 333954,
+          externalStillUrl: 'https://image.tmdb.org/t/p/w500/8I96gynUJS4oJvWICVd4Re0U0Gg.jpg',
         },
         {
           title: 'Collision',
@@ -1056,6 +1117,7 @@ const tvDetailsResult = {
           releaseDate: '2005-11-23',
           isSpecialEpisode: false,
           tmdbId: 333955,
+          externalStillUrl: 'https://image.tmdb.org/t/p/w500/i1KQluIXW2g0soYgK6ppq8KFpFq.jpg',
         },
         {
           title: 'What Kate Did',
@@ -1066,6 +1128,7 @@ const tvDetailsResult = {
           releaseDate: '2005-11-30',
           isSpecialEpisode: false,
           tmdbId: 333970,
+          externalStillUrl: 'https://image.tmdb.org/t/p/w500/fRxrbgulqM0cFjwWDQv1uUrOJJC.jpg',
         },
         {
           title: 'The 23rd Psalm',
@@ -1076,6 +1139,7 @@ const tvDetailsResult = {
           releaseDate: '2006-01-11',
           isSpecialEpisode: false,
           tmdbId: 333956,
+          externalStillUrl: 'https://image.tmdb.org/t/p/w500/iR5bGSW3uYyLtnnLLGWP4eRhTS4.jpg',
         },
         {
           title: 'The Hunting Party',
@@ -1086,6 +1150,7 @@ const tvDetailsResult = {
           releaseDate: '2006-01-18',
           isSpecialEpisode: false,
           tmdbId: 333957,
+          externalStillUrl: 'https://image.tmdb.org/t/p/w500/7wQqVQLWXPW8xwotwUmwiq9RUwG.jpg',
         },
         {
           title: 'Fire + Water',
@@ -1096,6 +1161,7 @@ const tvDetailsResult = {
           releaseDate: '2006-01-25',
           isSpecialEpisode: false,
           tmdbId: 333958,
+          externalStillUrl: 'https://image.tmdb.org/t/p/w500/piTeMhylVPOnKVG4kqjo2dlw307.jpg',
         },
         {
           title: 'The Long Con',
@@ -1106,6 +1172,7 @@ const tvDetailsResult = {
           releaseDate: '2006-02-08',
           isSpecialEpisode: false,
           tmdbId: 333959,
+          externalStillUrl: 'https://image.tmdb.org/t/p/w500/gPyZ49jGmq6bcI1sGDdrXhfa6mL.jpg',
         },
         {
           title: 'One of Them',
@@ -1116,6 +1183,7 @@ const tvDetailsResult = {
           releaseDate: '2006-02-15',
           isSpecialEpisode: false,
           tmdbId: 333960,
+          externalStillUrl: 'https://image.tmdb.org/t/p/w500/4Keoz3mYpwR1QKEC21aQy7HY0hU.jpg',
         },
         {
           title: 'Maternity Leave',
@@ -1126,6 +1194,7 @@ const tvDetailsResult = {
           releaseDate: '2006-03-01',
           isSpecialEpisode: false,
           tmdbId: 333961,
+          externalStillUrl: 'https://image.tmdb.org/t/p/w500/nCv25FKeMXYMWqWndBU7RkIxu1S.jpg',
         },
         {
           title: 'The Whole Truth',
@@ -1136,6 +1205,7 @@ const tvDetailsResult = {
           releaseDate: '2006-03-22',
           isSpecialEpisode: false,
           tmdbId: 333962,
+          externalStillUrl: 'https://image.tmdb.org/t/p/w500/om2eUU9l26xVshsM4Wz6OSpEg6B.jpg',
         },
         {
           title: 'Lockdown',
@@ -1146,6 +1216,7 @@ const tvDetailsResult = {
           releaseDate: '2006-03-29',
           isSpecialEpisode: false,
           tmdbId: 333963,
+          externalStillUrl: 'https://image.tmdb.org/t/p/w500/4GcNI5rfe03EKmo7FJuMq4YRNR3.jpg',
         },
         {
           title: 'Dave',
@@ -1156,6 +1227,7 @@ const tvDetailsResult = {
           releaseDate: '2006-04-05',
           isSpecialEpisode: false,
           tmdbId: 333964,
+          externalStillUrl: 'https://image.tmdb.org/t/p/w500/eGb6bGWC648LlObCLGkiGOh1LGf.jpg',
         },
         {
           title: 'S.O.S.',
@@ -1166,6 +1238,7 @@ const tvDetailsResult = {
           releaseDate: '2006-04-12',
           isSpecialEpisode: false,
           tmdbId: 333965,
+          externalStillUrl: 'https://image.tmdb.org/t/p/w500/xU6bMIGsm8N2UHK5OwcIb1kDZWw.jpg',
         },
         {
           title: 'Two for the Road',
@@ -1176,6 +1249,7 @@ const tvDetailsResult = {
           releaseDate: '2006-05-03',
           isSpecialEpisode: false,
           tmdbId: 333966,
+          externalStillUrl: 'https://image.tmdb.org/t/p/w500/9Ynbbs7BC3a6Z8zZ91WA2yXBTgk.jpg',
         },
         {
           title: '?',
@@ -1186,6 +1260,7 @@ const tvDetailsResult = {
           releaseDate: '2006-05-10',
           isSpecialEpisode: false,
           tmdbId: 333967,
+          externalStillUrl: 'https://image.tmdb.org/t/p/w500/wF4tm1rR0E8MEnBV5kVbABWHBOW.jpg',
         },
         {
           title: 'Three Minutes',
@@ -1196,6 +1271,7 @@ const tvDetailsResult = {
           releaseDate: '2006-05-17',
           isSpecialEpisode: false,
           tmdbId: 333968,
+          externalStillUrl: 'https://image.tmdb.org/t/p/w500/gBmU62sLvXXlYoo2OqP570P8Ran.jpg',
         },
         {
           title: 'Live Together, Die Alone (1)',
@@ -1206,6 +1282,7 @@ const tvDetailsResult = {
           releaseDate: '2006-05-24',
           isSpecialEpisode: false,
           tmdbId: 333969,
+          externalStillUrl: 'https://image.tmdb.org/t/p/w500/1rEbFqKO773biYqYgW92lT78dco.jpg',
         },
         {
           title: 'Live Together, Die Alone (2)',
@@ -1216,6 +1293,7 @@ const tvDetailsResult = {
           releaseDate: '2006-05-24',
           isSpecialEpisode: false,
           tmdbId: 333971,
+          externalStillUrl: 'https://image.tmdb.org/t/p/w500/v17Ab1fJ4EUS0ez1jsnXDE6uC5R.jpg',
         },
       ],
     },
@@ -1241,6 +1319,7 @@ const tvDetailsResult = {
           releaseDate: '2006-10-04',
           isSpecialEpisode: false,
           tmdbId: 333974,
+          externalStillUrl: 'https://image.tmdb.org/t/p/w500/t2KSe1biVE3svtuIF4eZHGmlNcc.jpg',
         },
         {
           title: 'The Glass Ballerina',
@@ -1251,6 +1330,7 @@ const tvDetailsResult = {
           releaseDate: '2006-10-11',
           isSpecialEpisode: false,
           tmdbId: 333972,
+          externalStillUrl: 'https://image.tmdb.org/t/p/w500/aqLvlxJmltSau0ACjesny0oBS9y.jpg',
         },
         {
           title: 'Further Instructions',
@@ -1261,6 +1341,7 @@ const tvDetailsResult = {
           releaseDate: '2006-10-18',
           isSpecialEpisode: false,
           tmdbId: 333973,
+          externalStillUrl: 'https://image.tmdb.org/t/p/w500/8BHjUdTMhzq2jP6LT5imt7yHvWN.jpg',
         },
         {
           title: 'Every Man for Himself',
@@ -1271,6 +1352,7 @@ const tvDetailsResult = {
           releaseDate: '2006-10-25',
           isSpecialEpisode: false,
           tmdbId: 333975,
+          externalStillUrl: 'https://image.tmdb.org/t/p/w500/kZ2EKUchoJmidlDNIaudnoOnURz.jpg',
         },
         {
           title: 'The Cost of Living',
@@ -1281,6 +1363,7 @@ const tvDetailsResult = {
           releaseDate: '2006-11-01',
           isSpecialEpisode: false,
           tmdbId: 333976,
+          externalStillUrl: 'https://image.tmdb.org/t/p/w500/xH0cGhe1b4gghkq3e40XFUQMu44.jpg',
         },
         {
           title: 'I Do',
@@ -1291,6 +1374,7 @@ const tvDetailsResult = {
           releaseDate: '2006-11-08',
           isSpecialEpisode: false,
           tmdbId: 333977,
+          externalStillUrl: 'https://image.tmdb.org/t/p/w500/9E8XazPr4astD8MYkTmqCofb56D.jpg',
         },
         {
           title: 'Not in Portland',
@@ -1301,6 +1385,7 @@ const tvDetailsResult = {
           releaseDate: '2007-02-07',
           isSpecialEpisode: false,
           tmdbId: 333978,
+          externalStillUrl: 'https://image.tmdb.org/t/p/w500/mab9o7AddkryJSvhyJmY7L6aML1.jpg',
         },
         {
           title: 'Flashes Before Your Eyes',
@@ -1311,6 +1396,7 @@ const tvDetailsResult = {
           releaseDate: '2007-02-14',
           isSpecialEpisode: false,
           tmdbId: 333979,
+          externalStillUrl: 'https://image.tmdb.org/t/p/w500/zff39aYwsUc5qOqkvX5Qh3hOTP7.jpg',
         },
         {
           title: 'Stranger in a Strange Land',
@@ -1321,6 +1407,7 @@ const tvDetailsResult = {
           releaseDate: '2007-02-21',
           isSpecialEpisode: false,
           tmdbId: 333980,
+          externalStillUrl: 'https://image.tmdb.org/t/p/w500/g6GLDYMnQ4i3ZnVADllv1wl0aNR.jpg',
         },
         {
           title: 'Tricia Tanaka Is Dead',
@@ -1331,6 +1418,7 @@ const tvDetailsResult = {
           releaseDate: '2007-02-28',
           isSpecialEpisode: false,
           tmdbId: 333981,
+          externalStillUrl: 'https://image.tmdb.org/t/p/w500/aYJXKkvQhnj9RrdYZ2TwQ5JZqnj.jpg',
         },
         {
           title: 'Enter 77',
@@ -1341,6 +1429,7 @@ const tvDetailsResult = {
           releaseDate: '2007-03-07',
           isSpecialEpisode: false,
           tmdbId: 333982,
+          externalStillUrl: 'https://image.tmdb.org/t/p/w500/fSOGd6yrIEefmsysIKEEy6rjkcF.jpg',
         },
         {
           title: 'Par Avion',
@@ -1351,6 +1440,7 @@ const tvDetailsResult = {
           releaseDate: '2007-03-14',
           isSpecialEpisode: false,
           tmdbId: 333983,
+          externalStillUrl: 'https://image.tmdb.org/t/p/w500/iKLh6VtrDcIDX228HQPHjjPvua4.jpg',
         },
         {
           title: 'The Man from Tallahassee',
@@ -1361,6 +1451,7 @@ const tvDetailsResult = {
           releaseDate: '2007-03-21',
           isSpecialEpisode: false,
           tmdbId: 333984,
+          externalStillUrl: 'https://image.tmdb.org/t/p/w500/1Y8hyqVg5xoK1rHJv5B8fe4VceC.jpg',
         },
         {
           title: 'Exposé',
@@ -1371,6 +1462,7 @@ const tvDetailsResult = {
           releaseDate: '2007-03-28',
           isSpecialEpisode: false,
           tmdbId: 333985,
+          externalStillUrl: 'https://image.tmdb.org/t/p/w500/dYPtC5Fic83tGsTT6ywoV6xVn70.jpg',
         },
         {
           title: 'Left Behind',
@@ -1381,6 +1473,7 @@ const tvDetailsResult = {
           releaseDate: '2007-04-04',
           isSpecialEpisode: false,
           tmdbId: 333986,
+          externalStillUrl: 'https://image.tmdb.org/t/p/w500/Ag6MVBEhb3nhhMJ2iG2kObfiTIy.jpg',
         },
         {
           title: 'One of Us',
@@ -1391,6 +1484,7 @@ const tvDetailsResult = {
           releaseDate: '2007-04-11',
           isSpecialEpisode: false,
           tmdbId: 333987,
+          externalStillUrl: 'https://image.tmdb.org/t/p/w500/9eQZsHsE5wwbC0cMfqs1YRmjK7h.jpg',
         },
         {
           title: 'Catch-22',
@@ -1401,6 +1495,7 @@ const tvDetailsResult = {
           releaseDate: '2007-04-18',
           isSpecialEpisode: false,
           tmdbId: 333988,
+          externalStillUrl: 'https://image.tmdb.org/t/p/w500/uZ4gnviJ8ldAgow3KhdtIP9OyHT.jpg',
         },
         {
           title: 'D.O.C.',
@@ -1411,6 +1506,7 @@ const tvDetailsResult = {
           releaseDate: '2007-04-25',
           isSpecialEpisode: false,
           tmdbId: 333989,
+          externalStillUrl: 'https://image.tmdb.org/t/p/w500/fSi3tZn6hVXFfWrZhDwPD4Z1d6I.jpg',
         },
         {
           title: 'The Brig',
@@ -1421,6 +1517,7 @@ const tvDetailsResult = {
           releaseDate: '2007-05-02',
           isSpecialEpisode: false,
           tmdbId: 333990,
+          externalStillUrl: 'https://image.tmdb.org/t/p/w500/nuG9ijqfhsZ1mApoiiarvcHhdqp.jpg',
         },
         {
           title: 'The Man Behind the Curtain',
@@ -1431,6 +1528,7 @@ const tvDetailsResult = {
           releaseDate: '2007-05-09',
           isSpecialEpisode: false,
           tmdbId: 333991,
+          externalStillUrl: 'https://image.tmdb.org/t/p/w500/mX8CcYejTm7sLRnAXev7WBmhjG1.jpg',
         },
         {
           title: 'Greatest Hits',
@@ -1441,6 +1539,7 @@ const tvDetailsResult = {
           releaseDate: '2007-05-16',
           isSpecialEpisode: false,
           tmdbId: 333992,
+          externalStillUrl: 'https://image.tmdb.org/t/p/w500/yxgIh9F1fUOT719jCFxApqSZpgv.jpg',
         },
         {
           title: 'Through the Looking Glass (1)',
@@ -1451,6 +1550,7 @@ const tvDetailsResult = {
           releaseDate: '2007-05-23',
           isSpecialEpisode: false,
           tmdbId: 333993,
+          externalStillUrl: 'https://image.tmdb.org/t/p/w500/nD4n3hFU98tpE2FhXcvaLMrsq44.jpg',
         },
         {
           title: 'Through The Looking Glass (2)',
@@ -1461,6 +1561,7 @@ const tvDetailsResult = {
           releaseDate: '2007-05-23',
           isSpecialEpisode: false,
           tmdbId: 333994,
+          externalStillUrl: 'https://image.tmdb.org/t/p/w500/6BV2vL6V38C07uuAfnJghdQ2AVM.jpg',
         },
       ],
     },
@@ -1486,6 +1587,7 @@ const tvDetailsResult = {
           releaseDate: '2008-01-31',
           isSpecialEpisode: false,
           tmdbId: 333996,
+          externalStillUrl: 'https://image.tmdb.org/t/p/w500/o2K4ELonGUEHbuvTaAh5lZKL2Ol.jpg',
         },
         {
           title: 'Confirmed Dead',
@@ -1496,6 +1598,7 @@ const tvDetailsResult = {
           releaseDate: '2008-02-07',
           isSpecialEpisode: false,
           tmdbId: 333995,
+          externalStillUrl: 'https://image.tmdb.org/t/p/w500/ocstNWwZF7yWhGFiJGDVaIw2IaQ.jpg',
         },
         {
           title: 'The Economist',
@@ -1506,6 +1609,7 @@ const tvDetailsResult = {
           releaseDate: '2008-02-14',
           isSpecialEpisode: false,
           tmdbId: 333997,
+          externalStillUrl: 'https://image.tmdb.org/t/p/w500/rCEzCSTuTrGQnS8h8qw0RamJwAp.jpg',
         },
         {
           title: 'Eggtown',
@@ -1516,6 +1620,7 @@ const tvDetailsResult = {
           releaseDate: '2008-02-21',
           isSpecialEpisode: false,
           tmdbId: 333998,
+          externalStillUrl: 'https://image.tmdb.org/t/p/w500/kqW8JLNGwtjQxAP797ryTztP9aa.jpg',
         },
         {
           title: 'The Constant',
@@ -1526,6 +1631,7 @@ const tvDetailsResult = {
           releaseDate: '2008-02-28',
           isSpecialEpisode: false,
           tmdbId: 334000,
+          externalStillUrl: 'https://image.tmdb.org/t/p/w500/3RDAGrwg16UbVGFvXHOyKCYTNQ7.jpg',
         },
         {
           title: 'The Other Woman',
@@ -1536,6 +1642,7 @@ const tvDetailsResult = {
           releaseDate: '2008-03-06',
           isSpecialEpisode: false,
           tmdbId: 334005,
+          externalStillUrl: 'https://image.tmdb.org/t/p/w500/8ssPaK0kVpHabs3gP899eAWYFnp.jpg',
         },
         {
           title: 'Ji Yeon',
@@ -1546,6 +1653,7 @@ const tvDetailsResult = {
           releaseDate: '2008-03-13',
           isSpecialEpisode: false,
           tmdbId: 334001,
+          externalStillUrl: 'https://image.tmdb.org/t/p/w500/6d30CbS8XUmO7x772cW7UGifvnR.jpg',
         },
         {
           title: 'Meet Kevin Johnson',
@@ -1556,6 +1664,7 @@ const tvDetailsResult = {
           releaseDate: '2008-03-20',
           isSpecialEpisode: false,
           tmdbId: 334006,
+          externalStillUrl: 'https://image.tmdb.org/t/p/w500/u3EKWdTV8ggrtAkA9t51SC1tKfq.jpg',
         },
         {
           title: 'The Shape of Things to Come',
@@ -1566,6 +1675,7 @@ const tvDetailsResult = {
           releaseDate: '2008-04-24',
           isSpecialEpisode: false,
           tmdbId: 334002,
+          externalStillUrl: 'https://image.tmdb.org/t/p/w500/2Jz9PiKAL94CmYLE2tay5JxdFTs.jpg',
         },
         {
           title: 'Something Nice Back Home',
@@ -1576,6 +1686,7 @@ const tvDetailsResult = {
           releaseDate: '2008-05-01',
           isSpecialEpisode: false,
           tmdbId: 334003,
+          externalStillUrl: 'https://image.tmdb.org/t/p/w500/funBQJ9IBfjaozQ0diJPjPBo7di.jpg',
         },
         {
           title: 'Cabin Fever',
@@ -1586,6 +1697,7 @@ const tvDetailsResult = {
           releaseDate: '2008-05-08',
           isSpecialEpisode: false,
           tmdbId: 333999,
+          externalStillUrl: 'https://image.tmdb.org/t/p/w500/of5HYWtWqDzOtIlzUESyEuQnHfk.jpg',
         },
         {
           title: "There's No Place Like Home (1)",
@@ -1596,6 +1708,7 @@ const tvDetailsResult = {
           releaseDate: '2008-05-15',
           isSpecialEpisode: false,
           tmdbId: 334004,
+          externalStillUrl: 'https://image.tmdb.org/t/p/w500/89jQgQuXQ54KAWxk3dJ8CwiLPZo.jpg',
         },
         {
           title: "There's No Place Like Home (2)",
@@ -1606,6 +1719,7 @@ const tvDetailsResult = {
           releaseDate: '2008-05-29',
           isSpecialEpisode: false,
           tmdbId: 334007,
+          externalStillUrl: 'https://image.tmdb.org/t/p/w500/ckR5tdpkl4SV6KdwwqIV8nNb4Q1.jpg',
         },
         {
           title: "There's No Place Like Home (3)",
@@ -1616,6 +1730,7 @@ const tvDetailsResult = {
           releaseDate: '2008-05-29',
           isSpecialEpisode: false,
           tmdbId: 334008,
+          externalStillUrl: 'https://image.tmdb.org/t/p/w500/llBtUZuzEAspEdrfdgdDC8EcFhQ.jpg',
         },
       ],
     },
@@ -1641,6 +1756,7 @@ const tvDetailsResult = {
           releaseDate: '2009-01-21',
           isSpecialEpisode: false,
           tmdbId: 334009,
+          externalStillUrl: 'https://image.tmdb.org/t/p/w500/1nK0aMTPDYbf7xLUzxoCIcs4rCf.jpg',
         },
         {
           title: 'The Lie',
@@ -1651,6 +1767,7 @@ const tvDetailsResult = {
           releaseDate: '2009-01-21',
           isSpecialEpisode: false,
           tmdbId: 334012,
+          externalStillUrl: 'https://image.tmdb.org/t/p/w500/r6S0EXvuic4ZfDaYN9sx5y1Hzm5.jpg',
         },
         {
           title: 'Jughead',
@@ -1661,6 +1778,7 @@ const tvDetailsResult = {
           releaseDate: '2009-01-28',
           isSpecialEpisode: false,
           tmdbId: 334010,
+          externalStillUrl: 'https://image.tmdb.org/t/p/w500/A12DC54BQPupiYhQSK3ljDE7r4Z.jpg',
         },
         {
           title: 'The Little Prince',
@@ -1671,6 +1789,7 @@ const tvDetailsResult = {
           releaseDate: '2009-02-04',
           isSpecialEpisode: false,
           tmdbId: 334025,
+          externalStillUrl: 'https://image.tmdb.org/t/p/w500/46fNBqpEv5GaOvaDQ1ir0NUT3Yb.jpg',
         },
         {
           title: 'This Place Is Death',
@@ -1681,6 +1800,7 @@ const tvDetailsResult = {
           releaseDate: '2009-02-11',
           isSpecialEpisode: false,
           tmdbId: 334011,
+          externalStillUrl: 'https://image.tmdb.org/t/p/w500/76ZNMgvrvqoP82DID2iUaGfKvQV.jpg',
         },
         {
           title: '316',
@@ -1691,6 +1811,7 @@ const tvDetailsResult = {
           releaseDate: '2009-02-18',
           isSpecialEpisode: false,
           tmdbId: 334019,
+          externalStillUrl: 'https://image.tmdb.org/t/p/w500/bk9xxabSgenRh4DB4oQtUVY1MqH.jpg',
         },
         {
           title: 'The Life and Death of Jeremy Bentham',
@@ -1700,6 +1821,7 @@ const tvDetailsResult = {
           releaseDate: '2009-02-25',
           isSpecialEpisode: false,
           tmdbId: 334014,
+          externalStillUrl: 'https://image.tmdb.org/t/p/w500/3Z1z6Wn6Lil2rPH0i1SPMpvqYw2.jpg',
         },
         {
           title: 'LaFleur',
@@ -1710,6 +1832,7 @@ const tvDetailsResult = {
           releaseDate: '2009-03-04',
           isSpecialEpisode: false,
           tmdbId: 334013,
+          externalStillUrl: 'https://image.tmdb.org/t/p/w500/pUoH6GD3sC7azL6CnyTzrXBael3.jpg',
         },
         {
           title: 'Namaste',
@@ -1720,6 +1843,7 @@ const tvDetailsResult = {
           releaseDate: '2009-03-18',
           isSpecialEpisode: false,
           tmdbId: 334018,
+          externalStillUrl: 'https://image.tmdb.org/t/p/w500/zAa9io44XjkqnHRsbgwAvjYAakn.jpg',
         },
         {
           title: "He's Our You",
@@ -1730,6 +1854,7 @@ const tvDetailsResult = {
           releaseDate: '2009-03-25',
           isSpecialEpisode: false,
           tmdbId: 334017,
+          externalStillUrl: 'https://image.tmdb.org/t/p/w500/okGQn6u5RL5rpUKQV4jGQDD7w2N.jpg',
         },
         {
           title: 'Whatever Happened, Happened',
@@ -1740,6 +1865,7 @@ const tvDetailsResult = {
           releaseDate: '2009-04-01',
           isSpecialEpisode: false,
           tmdbId: 334016,
+          externalStillUrl: 'https://image.tmdb.org/t/p/w500/ek0OZ0x4qbAhPHdpCPFqvFUazR6.jpg',
         },
         {
           title: 'Dead Is Dead',
@@ -1750,6 +1876,7 @@ const tvDetailsResult = {
           releaseDate: '2009-04-08',
           isSpecialEpisode: false,
           tmdbId: 334015,
+          externalStillUrl: 'https://image.tmdb.org/t/p/w500/6T3FZClTY3J5UCExI7vlsjBFaL0.jpg',
         },
         {
           title: 'Some Like It Hoth',
@@ -1760,6 +1887,7 @@ const tvDetailsResult = {
           releaseDate: '2009-04-15',
           isSpecialEpisode: false,
           tmdbId: 334020,
+          externalStillUrl: 'https://image.tmdb.org/t/p/w500/5vBNhWMezf4rhxDVkInxj5fkFIj.jpg',
         },
         {
           title: 'The Variable',
@@ -1770,6 +1898,7 @@ const tvDetailsResult = {
           releaseDate: '2009-04-29',
           isSpecialEpisode: false,
           tmdbId: 334021,
+          externalStillUrl: 'https://image.tmdb.org/t/p/w500/cY5hknSnjAxgPRNURXeST2QVuRV.jpg',
         },
         {
           title: 'Follow the Leader',
@@ -1780,6 +1909,7 @@ const tvDetailsResult = {
           releaseDate: '2009-05-06',
           isSpecialEpisode: false,
           tmdbId: 334022,
+          externalStillUrl: 'https://image.tmdb.org/t/p/w500/c5CPWPypc8OpIST9OfXzPW28TYc.jpg',
         },
         {
           title: 'The Incident (1)',
@@ -1790,6 +1920,7 @@ const tvDetailsResult = {
           releaseDate: '2009-05-13',
           isSpecialEpisode: false,
           tmdbId: 334024,
+          externalStillUrl: 'https://image.tmdb.org/t/p/w500/sTEhGjqKrxySpBsJ6lk30uz3oqR.jpg',
         },
         {
           title: 'The Incident (2)',
@@ -1800,6 +1931,7 @@ const tvDetailsResult = {
           releaseDate: '2009-05-13',
           isSpecialEpisode: false,
           tmdbId: 334023,
+          externalStillUrl: 'https://image.tmdb.org/t/p/w500/oilgn20L4OusxqzkbTYO71k7qR1.jpg',
         },
       ],
     },

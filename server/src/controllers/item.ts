@@ -50,6 +50,29 @@ export class MediaItemController {
       await updateMediaItem(mediaItem);
     }
 
+    // Lazy-fill cast for items added before cast storage existed
+    // (cast null = never fetched; [] = provider had none, don't
+    // re-fetch). Failure just leaves the cast strip hidden.
+    const refreshed =
+      mediaItem.needsDetails == true
+        ? await mediaItemRepository.findOne({ id: mediaItemId })
+        : mediaItem;
+
+    if (
+      refreshed &&
+      (refreshed.cast === null || refreshed.cast === undefined) &&
+      ['movie', 'tv', 'anime'].includes(refreshed.mediaType)
+    ) {
+      try {
+        const cast = await metadataProviders.cast(refreshed);
+        await mediaItemRepository.updateCast(mediaItemId, cast);
+      } catch (error) {
+        logger.error(
+          `Cast lookup failed for media item ${mediaItemId}: ${error}`
+        );
+      }
+    }
+
     const details = await mediaItemRepository.details({
       mediaItemId: mediaItemId,
       userId: userId,

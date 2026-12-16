@@ -1,6 +1,7 @@
 import axios from 'axios';
 
 import {
+  CastMember,
   ExternalIds,
   MediaItemBase,
   MediaItemForProvider,
@@ -37,9 +38,51 @@ export class AniList extends MetadataProvider {
       id: mediaItem.anilistId,
     });
 
-    return result?.data?.Media
-      ? this.mapAnime(result.data.Media, false)
-      : null;
+    if (!result?.data?.Media) {
+      return null;
+    }
+
+    const anime = this.mapAnime(result.data.Media, false);
+    const cast = this.mapCast(result.data.Media.characters);
+    if (cast) {
+      anime.cast = cast;
+    }
+
+    return anime;
+  }
+
+  async cast(mediaItem: MediaItemBase): Promise<CastMember[]> {
+    if (!mediaItem.anilistId) {
+      return [];
+    }
+
+    const result = await this.query<CharactersResponse>(charactersQuery, {
+      id: mediaItem.anilistId,
+    });
+
+    return this.mapCast(result?.data?.Media?.characters) || [];
+  }
+
+  /**
+   * AniList cast is character-first: character name/image as the
+   * primary line, Japanese voice actor as the secondary line
+   * (stored in `character` to match the movie/TV shape).
+   */
+  private mapCast(
+    characters: AniListCharacters | undefined
+  ): CastMember[] | undefined {
+    if (!characters?.edges) {
+      return undefined;
+    }
+
+    return characters.edges
+      .filter((edge) => edge?.node?.name?.full)
+      .slice(0, 15)
+      .map((edge) => ({
+        name: edge.node.name.full,
+        character: edge.voiceActors?.[0]?.name?.full || null,
+        imageUrl: edge.node.image?.large || null,
+      }));
   }
 
   async similar(mediaItem: MediaItemBase): Promise<MediaItemForProvider[]> {
@@ -150,10 +193,40 @@ const searchQuery = `
   }
 `;
 
+const characterFields = `
+  characters(sort: ROLE, perPage: 15) {
+    edges {
+      role
+      node {
+        name {
+          full
+        }
+        image {
+          large
+        }
+      }
+      voiceActors(language: JAPANESE) {
+        name {
+          full
+        }
+      }
+    }
+  }
+`;
+
 const detailsQuery = `
   query ($id: Int) {
     Media(id: $id, type: ANIME) {
       ${mediaFields}
+      ${characterFields}
+    }
+  }
+`;
+
+const charactersQuery = `
+  query ($id: Int) {
+    Media(id: $id, type: ANIME) {
+      ${characterFields}
     }
   }
 `;
@@ -191,8 +264,29 @@ interface SearchResponse {
 
 interface DetailsResponse {
   data?: {
-    Media?: AniListMedia;
+    Media?: AniListMedia & { characters?: AniListCharacters };
   };
+}
+
+interface CharactersResponse {
+  data?: {
+    Media?: {
+      characters?: AniListCharacters;
+    };
+  };
+}
+
+interface AniListCharacters {
+  edges?: {
+    role?: string;
+    node?: {
+      name?: { full?: string };
+      image?: { large?: string };
+    };
+    voiceActors?: {
+      name?: { full?: string };
+    }[];
+  }[];
 }
 
 interface RecommendationsResponse {

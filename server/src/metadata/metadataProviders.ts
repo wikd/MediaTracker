@@ -1,4 +1,5 @@
 import {
+  CastMember,
   MediaItemBase,
   MediaItemForProvider,
   MediaType,
@@ -69,6 +70,11 @@ class MetadataProviders {
   ): Promise<MediaItemForProvider[]> {
     const provider = this.get(mediaItem.mediaType, mediaItem.source);
     return provider ? provider.similar(mediaItem) : [];
+  }
+
+  public async cast(mediaItem: MediaItemBase): Promise<CastMember[]> {
+    const provider = this.get(mediaItem.mediaType, mediaItem.source);
+    return provider ? provider.cast(mediaItem) : [];
   }
 }
 

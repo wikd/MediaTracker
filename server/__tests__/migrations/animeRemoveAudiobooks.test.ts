@@ -31,9 +31,18 @@ describe('20261215000001_animeRemoveAudiobooks', () => {
   });
 
   test('deletes audiobook items and their dependent rows', async () => {
-    await Database.knex.migrate.down({
-      directory: Config.MIGRATIONS_DIRECTORY,
-    });
+    // Roll back until this migration itself is pending (newer
+    // migrations may have been added after it)
+    const migrationName = `20261215000001_animeRemoveAudiobooks.${Config.MIGRATIONS_EXTENSION}`;
+    while (
+      await Database.knex('knex_migrations')
+        .where({ name: migrationName })
+        .first()
+    ) {
+      await Database.knex.migrate.down({
+        directory: Config.MIGRATIONS_DIRECTORY,
+      });
+    }
 
     expect(await Database.knex.schema.hasColumn('mediaItem', 'audibleId')).toBe(
       true

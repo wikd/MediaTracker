@@ -11,6 +11,8 @@ import { TvEpisode, tvEpisodeColumns } from 'src/entity/tvepisode';
 import { tvSeasonRepository } from 'src/repository/season';
 import { tvEpisodeRepository } from 'src/repository/episode';
 import {
+  CastMember,
+  parseCast,
   ExternalIds,
   MediaItemBase,
   MediaItemBaseWithSeasons,
@@ -118,6 +120,7 @@ class MediaItemRepository extends repository<MediaItemBase>({
       platform: value.platform
         ? JSON.parse(value.platform as unknown as string)
         : null,
+      cast: 'cast' in value ? parseCast(value.cast) : undefined,
     });
   }
 
@@ -128,7 +131,25 @@ class MediaItemRepository extends repository<MediaItemBase>({
       authors: value.authors?.join(','),
       narrators: value.narrators?.join(','),
       platform: value.platform ? JSON.stringify(value.platform) : null,
+      // undefined = leave the stored cast alone (providers that
+      // don't supply cast must not wipe it); [] = fetched, none
+      cast:
+        value.cast === undefined
+          ? undefined
+          : value.cast === null
+          ? null
+          : JSON.stringify(value.cast),
     } as unknown) as Record<string, unknown>;
+  }
+
+  /**
+   * Persist lazy-fetched cast without touching anything else
+   * (update() would also rewrite poster/backdrop ids etc.).
+   */
+  public async updateCast(mediaItemId: number, cast: CastMember[]) {
+    await Database.knex(this.tableName)
+      .update({ cast: JSON.stringify(cast) })
+      .where({ id: mediaItemId });
   }
 
   public async delete(where?: { id: number }) {
@@ -733,3 +754,4 @@ const groupByExternalId = <T extends MediaItemForProvider>(items: T[]) => {
     )
     .value();
 };
+

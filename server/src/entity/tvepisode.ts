@@ -16,6 +16,7 @@ export type TvEpisode = {
   tmdbId?: number;
   imdbId?: string;
   runtime?: number;
+  externalStillUrl?: string | null;
   seenHistory?: Seen[];
   userRating?: UserRating;
   lastSeenAt?: number;
@@ -44,6 +45,7 @@ export const tvEpisodeColumns = <const>[
   'seasonAndEpisodeNumber',
   'tvdbId',
   'traktId',
+  'externalStillUrl',
 ];
 
 export class TvEpisodeFilters {

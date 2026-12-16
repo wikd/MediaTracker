@@ -1,6 +1,7 @@
 import _ from 'lodash';
 
 import {
+  CastMember,
   ExternalIds,
   MediaItemBase,
   MediaItemForProvider,
@@ -32,6 +33,20 @@ export abstract class MetadataProvider<Name extends string = string> {
     // eslint-disable-next-line @typescript-eslint/no-unused-vars
     mediaItem: MediaItemBase
   ): Promise<MediaItemForProvider[]> {
+    return [];
+  }
+
+  /**
+   * Top-billed cast for the details-page cast strip. Providers
+   * without cast data (games, books) return an empty list; the
+   * client hides the strip. Also included in details() where the
+   * provider supports it, so metadata refresh keeps cast current;
+   * this standalone call is for lazy-filling existing items.
+   */
+  async cast(
+    // eslint-disable-next-line @typescript-eslint/no-unused-vars
+    mediaItem: MediaItemBase
+  ): Promise<CastMember[]> {
     return [];
   }
 }

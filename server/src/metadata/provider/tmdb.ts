@@ -3,6 +3,7 @@ import path from 'path';
 import axios from 'axios';
 
 import {
+  CastMember,
   MediaItemBase,
   MediaItemForProvider,
   ExternalIds,
@@ -27,8 +28,34 @@ const getPosterUrl = (p: string, size: PosterSize = 'original') => {
   return urljoin('https://image.tmdb.org/t/p/', size, path.basename(p));
 };
 
+const castLimit = 15;
+
 abstract class TMDb extends MetadataProvider {
   readonly name = 'tmdb';
+
+  protected mapCast(
+    cast: TMDbApi.CastEntry[] | undefined
+  ): CastMember[] | undefined {
+    if (!cast) {
+      return undefined;
+    }
+
+    return [...cast]
+      .sort(
+        (a, b) =>
+          (a.order ?? Number.MAX_SAFE_INTEGER) -
+          (b.order ?? Number.MAX_SAFE_INTEGER)
+      )
+      .slice(0, castLimit)
+      .map((entry) => ({
+        name: entry.name,
+        character:
+          entry.character || entry.roles?.[0]?.character || null,
+        imageUrl: entry.profile_path
+          ? getPosterUrl(entry.profile_path, 'w185')
+          : null,
+      }));
+  }
 
   protected mapItem(
     response:
@@ -83,6 +110,7 @@ export class TMDbMovie extends TMDb {
       {
         params: {
           api_key: TMDB_API_KEY,
+          append_to_response: 'credits',
           language: GlobalConfiguration.configuration.tmdbLang,
         },
       }
@@ -91,7 +119,30 @@ export class TMDbMovie extends TMDb {
     const movie = this.mapMovie(res.data);
     movie.needsDetails = false;
 
+    const cast = this.mapCast(res.data.credits?.cast);
+    if (cast) {
+      movie.cast = cast;
+    }
+
     return movie;
+  }
+
+  async cast(mediaItem: MediaItemBase): Promise<CastMember[]> {
+    if (!mediaItem.tmdbId) {
+      return [];
+    }
+
+    const res = await axios.get<TMDbApi.CreditsResponse>(
+      `https://api.themoviedb.org/3/movie/${mediaItem.tmdbId}/credits`,
+      {
+        params: {
+          api_key: TMDB_API_KEY,
+          language: GlobalConfiguration.configuration.tmdbLang,
+        },
+      }
+    );
+
+    return this.mapCast(res.data.cast) || [];
   }
 
   async similar(mediaItem: MediaItemBase): Promise<MediaItemForProvider[]> {
@@ -179,13 +230,18 @@ export class TMDbTv extends TMDb {
       {
         params: {
           api_key: TMDB_API_KEY,
-          append_to_response: 'external_ids',
+          append_to_response: 'external_ids,aggregate_credits',
           language: GlobalConfiguration.configuration.tmdbLang,
         },
       }
     );
 
     const tvShow = this.mapTvShow(res.data);
+
+    const cast = this.mapCast(res.data.aggregate_credits?.cast);
+    if (cast) {
+      tvShow.cast = cast;
+    }
 
     await Promise.all(
       tvShow.seasons?.map(async (season) => {
@@ -210,6 +266,24 @@ export class TMDbTv extends TMDb {
     tvShow.needsDetails = false;
 
     return tvShow;
+  }
+
+  async cast(mediaItem: MediaItemBase): Promise<CastMember[]> {
+    if (!mediaItem.tmdbId) {
+      return [];
+    }
+
+    const res = await axios.get<TMDbApi.CreditsResponse>(
+      `https://api.themoviedb.org/3/tv/${mediaItem.tmdbId}/aggregate_credits`,
+      {
+        params: {
+          api_key: TMDB_API_KEY,
+          language: GlobalConfiguration.configuration.tmdbLang,
+        },
+      }
+    );
+
+    return this.mapCast(res.data.cast) || [];
   }
 
   async similar(mediaItem: MediaItemBase): Promise<MediaItemForProvider[]> {
@@ -364,11 +438,33 @@ export class TMDbTv extends TMDb {
       releaseDate: item.air_date || null,
       isSpecialEpisode: item.season_number === 0,
       tmdbId: item.id,
+      // Only set when TMDB provides them, so a refresh without
+      // still/runtime data doesn't wipe stored values
+      ...(item.still_path
+        ? { externalStillUrl: getPosterUrl(item.still_path, 'w500') }
+        : {}),
+      ...(item.runtime ? { runtime: item.runtime } : {}),
     };
   }
 }
 
 namespace TMDbApi {
+  export interface CastEntry {
+    id: number;
+    name: string;
+    character?: string;
+    order?: number;
+    profile_path?: string | null;
+    // aggregate_credits (TV) shape
+    roles?: { character: string; episode_count: number }[];
+    total_episode_count?: number;
+  }
+
+  export interface CreditsResponse {
+    id: number;
+    cast: CastEntry[];
+  }
+
   export interface SeasonDetailsResponse {
     _id: string;
     air_date: string;
@@ -397,6 +493,7 @@ namespace TMDbApi {
     production_code: string;
     season_number: number;
     still_path: string;
+    runtime?: number;
     vote_average: number;
     vote_count: number;
   }
@@ -461,6 +558,7 @@ namespace TMDbApi {
     type: string;
     vote_average: number;
     vote_count: number;
+    aggregate_credits?: CreditsResponse;
     external_ids?: {
       imdb_id?: string;
       freebase_mid?: string;
@@ -580,6 +678,7 @@ namespace TMDbApi {
     video: boolean;
     vote_average: number;
     vote_count: number;
+    credits?: CreditsResponse;
   }
 
   export interface Genre {
