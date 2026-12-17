@@ -370,6 +370,26 @@ episode card, then Cast strip (mockup A).
   `MetadataProvider.contentRating()` lazy-fills existing
   library items. 261/261 tests, client build/lint clean.
 
+## Aesthetic pass (2026-12-17)
+
+- Ambient glow on details pages: the backdrop image repeated
+  behind the hero, blur-3xl + saturate, masked fade top/bottom,
+  lower opacity in light theme; no backdrop, no glow. Details
+  root clips horizontal overflow so the bleed can't scroll.
+- Home segments are horizontal scroll rows (up to 20 items)
+  instead of wrapping grids of 5.
+- Skeleton loading (poster-shaped shimmer, motion-safe) on home
+  segments, paginated grids, list page, details page, and the
+  similar strip, replacing blank/"Loading" states.
+- Poster hover lift + title/year/content-rating reveal on grid
+  cards, guarded by `@media (hover: hover) and (pointer: fine)`
+  in tailwind.css so touch never gets stuck hover; reduced
+  motion disables the lift. Rating badge sits under the existing
+  rating/top-bar overlays.
+- Server: `contentRating` now included in items list/search
+  payloads for the hover badge (short string); `cast` still
+  excluded as bulky/details-only. Test added in getItems.test.
+
 ## Remaining
 
 - [ ] Docker image publishing via GitHub Actions (build is slow: libvips

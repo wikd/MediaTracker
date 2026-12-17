@@ -185,8 +185,8 @@ const PosterSpring: FunctionComponent<{
       >
         <div
           className={clsx(
-            'relative w-full transition-shadow duration-100 rounded shadow-md overflow-clip shadow-black',
-            href && 'hover:shadow-black hover:shadow-lg',
+            'relative w-full transition-shadow duration-100 rounded-xl shadow-md overflow-clip shadow-black',
+            href && 'poster-card hover:shadow-black',
             tailwindcssAspectRatioForMediaType(itemMediaType)
           )}
         >

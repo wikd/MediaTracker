@@ -17,6 +17,7 @@ import { useItems } from 'src/api/items';
 import { GridItemAppearanceArgs, GridItem } from 'src/components/GridItem';
 import { useOrderByComponent } from 'src/components/OrderBy';
 import { useFilterBy } from 'src/components/FilterBy';
+import { GridSkeleton } from 'src/components/Skeleton';
 
 const Search: FunctionComponent<{
   value: string;
@@ -310,11 +311,7 @@ export const PaginatedGridItems: FunctionComponent<{
             )}
           </div>
           {isLoading ? (
-            <div className="flex flex-col items-center w-full">
-              <div className="">
-                <Trans>Loading</Trans>
-              </div>
-            </div>
+            <GridSkeleton count={12} />
           ) : (
             <>
               {(submittedSearch ? searchResult : items)?.map((mediaItem) => (

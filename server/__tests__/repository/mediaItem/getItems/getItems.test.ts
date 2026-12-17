@@ -11,6 +11,8 @@ const mediaItem: MediaItemBase = {
   mediaType: 'tv',
   source: 'user',
   title: 'title',
+  contentRating: 'TV-MA',
+  cast: [{ name: 'Actor', character: 'Character' }],
 };
 
 const user: User = {
@@ -41,6 +43,15 @@ describe('getItems', () => {
 
     expect(Array.isArray(items)).toBeTruthy();
     expect(items.length).toStrictEqual(1);
+  });
+
+  test('items carry contentRating for grid cards, but not cast', async () => {
+    const items = await mediaItemRepository.items({
+      userId: 1,
+    });
+
+    expect(items[0].contentRating).toStrictEqual('TV-MA');
+    expect(items[0].cast).toBeUndefined();
   });
 
   test('pagination', async () => {

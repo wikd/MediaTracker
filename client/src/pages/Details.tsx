@@ -37,6 +37,10 @@ import {
 import { FormatDuration, RelativeTime } from 'src/components/date';
 import { Poster } from 'src/components/Poster';
 import { GridItem } from 'src/components/GridItem';
+import {
+  PosterRowSkeleton,
+  SkeletonBlock,
+} from 'src/components/Skeleton';
 import { Modal } from 'src/components/Modal';
 import { useOtherUser } from 'src/api/user';
 import { SetProgressComponent } from 'src/components/SetProgress';
@@ -168,20 +172,43 @@ const Hero: FunctionComponent<{ mediaItem: MediaItemDetailsResponse }> = (
   const showBackdrop = Boolean(mediaItem.backdrop) && !backdropFailed;
 
   return (
-    <div className="relative h-48 overflow-hidden border rounded-2xl sm:h-64 md:h-80 border-neutral-300 dark:border-surface-border bg-neutral-200 dark:bg-surface">
-      {showBackdrop ? (
+    <div className="relative">
+      {/* Ambient glow: the backdrop itself, heavily blurred and
+          faded, bleeding out around the hero so the page is
+          tinted by the title's own artwork. Pure CSS filter on
+          one image; no canvas/color extraction. The details
+          root clips horizontal overflow. */}
+      {showBackdrop && (
         <img
           src={mediaItem.backdrop}
           alt=""
+          aria-hidden="true"
           draggable="false"
           onError={() => setBackdropFailed(true)}
-          className="absolute inset-0 object-cover w-full h-full"
+          className="absolute pointer-events-none select-none -inset-x-8 -top-10 h-[calc(100%+5rem)] w-[calc(100%+4rem)] max-w-none object-cover blur-3xl saturate-150 opacity-30 dark:opacity-45"
+          style={{
+            maskImage:
+              'linear-gradient(to bottom, transparent, black 18%, black 72%, transparent)',
+            WebkitMaskImage:
+              'linear-gradient(to bottom, transparent, black 18%, black 72%, transparent)',
+          }}
         />
-      ) : (
-        <div className="absolute inset-0 bg-gradient-to-br from-neutral-300 via-neutral-200 to-neutral-100 dark:from-[#1e1f22] dark:via-surface dark:to-[#101012]" />
       )}
-      {/* Fade into the page background */}
-      <div className="absolute inset-0 bg-gradient-to-t from-white via-white/20 to-transparent dark:from-[#101012] dark:via-[#101012]/20" />
+      <div className="relative h-48 overflow-hidden border rounded-2xl sm:h-64 md:h-80 border-neutral-300 dark:border-surface-border bg-neutral-200 dark:bg-surface">
+        {showBackdrop ? (
+          <img
+            src={mediaItem.backdrop}
+            alt=""
+            draggable="false"
+            onError={() => setBackdropFailed(true)}
+            className="absolute inset-0 object-cover w-full h-full"
+          />
+        ) : (
+          <div className="absolute inset-0 bg-gradient-to-br from-neutral-300 via-neutral-200 to-neutral-100 dark:from-[#1e1f22] dark:via-surface dark:to-[#101012]" />
+        )}
+        {/* Fade into the page background */}
+        <div className="absolute inset-0 bg-gradient-to-t from-white via-white/20 to-transparent dark:from-[#101012] dark:via-[#101012]/20" />
+      </div>
     </div>
   );
 };
@@ -518,9 +545,7 @@ const SimilarStrip: FunctionComponent<{
     <div className="px-4 mt-10 sm:px-6">
       <h2 className="mb-3 text-lg font-semibold">{heading}</h2>
       {isLoading ? (
-        <div className="text-sm opacity-60">
-          <Trans>Loading</Trans>…
-        </div>
+        <PosterRowSkeleton count={6} cardClassName="w-32 sm:w-36" />
       ) : (
         <div className="flex gap-4 pb-2 overflow-x-auto">
           {items.map((item) => (
@@ -550,9 +575,21 @@ export const DetailsPage: FunctionComponent = () => {
 
   if (isLoading) {
     return (
-      <>
-        <Trans>Loading</Trans>
-      </>
+      <div className="pb-8" role="status">
+        <SkeletonBlock className="h-48 rounded-2xl sm:h-64 md:h-80" />
+        <div className="relative flex gap-4 px-4 -mt-16 sm:gap-6 sm:px-6 sm:-mt-20 md:-mt-24">
+          <SkeletonBlock className="w-28 shrink-0 aspect-[2/3] sm:w-36 md:w-44" />
+          <div className="self-end min-w-0 pb-1">
+            <SkeletonBlock className="w-56 max-w-full h-8 rounded" />
+            <SkeletonBlock className="w-40 max-w-full h-4 mt-2 rounded" />
+          </div>
+        </div>
+        <div className="px-4 mt-8 sm:px-6">
+          <SkeletonBlock className="w-full max-w-2xl h-4 rounded" />
+          <SkeletonBlock className="w-full max-w-xl h-4 mt-2 rounded" />
+          <SkeletonBlock className="w-2/3 max-w-md h-4 mt-2 rounded" />
+        </div>
+      </div>
     );
   }
 
@@ -721,7 +758,7 @@ export const DetailsPage: FunctionComponent = () => {
   );
 
   return (
-    <div className="pb-8">
+    <div className="pb-8" style={{ overflowX: 'clip' }}>
       <Hero mediaItem={mediaItem} />
 
       {/* Poster overlapping the hero, title/facts/rating beside it */}

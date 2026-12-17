@@ -93,14 +93,13 @@ const getItemsKnexSql = async (args: GetItemsArgs) => {
     .select(generateColumnNames('upcomingEpisode', tvEpisodeColumns))
     .select(generateColumnNames('lastAiredEpisode', tvEpisodeColumns))
     .select(generateColumnNames('userRating', userRatingColumns))
-    // cast and contentRating are details-page-only; don't drag
-    // them into every list/search response
+    // cast is details-page-only and bulky; don't drag it into
+    // every list/search response. contentRating is a short
+    // string and grid cards show it in the hover reveal.
     .select(
       generateColumnNames(
         'mediaItem',
-        mediaItemColumns.filter(
-          (column) => column !== 'cast' && column !== 'contentRating'
-        )
+        mediaItemColumns.filter((column) => column !== 'cast')
       )
     )
     .select({
@@ -529,6 +528,7 @@ const mapRawResult = (row: any): MediaItemItemsResponse => {
     title: row['mediaItem.title'],
     originalTitle: row['mediaItem.originalTitle'],
     tmdbRating: row['mediaItem.tmdbRating'],
+    contentRating: row['mediaItem.contentRating'],
     runtime: row['mediaItem.runtime'],
     releaseDate: row['mediaItem.releaseDate'],
     overview: row['mediaItem.overview'],

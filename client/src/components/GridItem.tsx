@@ -179,6 +179,36 @@ export const GridItem: FunctionComponent<{
             </>
           )}
 
+          {/* Hover title reveal (desktop, hover-capable only;
+              see .poster-hover-meta in tailwind.css). Sits under
+              the rating badge / top bar, which render after it. */}
+          <div
+            className={
+              'poster-hover-meta absolute inset-x-0 bottom-0 bg-gradient-to-t from-black/85 via-black/40 to-transparent pt-8 pb-2 text-white pointer-events-none ' +
+              (showRating && hasBeenReleased(mediaItem) ? 'pl-14 pr-2.5' : 'px-2.5')
+            }
+          >
+            <div className="text-sm font-medium leading-tight">
+              {season && formatSeasonNumber(season) + ' '}
+              {episode && formatEpisodeNumber(episode) + ' '}
+              {mediaItem.title}
+            </div>
+            {(mediaItem.releaseDate || mediaItem.contentRating) && (
+              <div className="flex items-center gap-1.5 mt-0.5 text-xs text-white/80">
+                {mediaItem.releaseDate && (
+                  <span>
+                    {parseISO(mediaItem.releaseDate).getFullYear()}
+                  </span>
+                )}
+                {mediaItem.contentRating && (
+                  <span className="inline-block px-1 py-px text-[11px] font-bold leading-none tracking-wide border border-white/80 rounded-sm">
+                    {mediaItem.contentRating}
+                  </span>
+                )}
+              </div>
+            )}
+          </div>
+
           {showRating && hasBeenReleased(mediaItem) && (
             <div className="absolute pointer-events-auto bottom-1 left-1">
               <BadgeRating

@@ -3,6 +3,7 @@ import { Plural, t, Trans } from '@lingui/macro';
 import { useParams } from 'react-router-dom';
 
 import { GridItem } from 'src/components/GridItem';
+import { GridSkeleton } from 'src/components/Skeleton';
 import { Pagination } from 'src/components/PaginatedGridItems';
 import { ListSortOrder } from 'mediatracker-api';
 import { FormatDuration } from 'src/components/date';
@@ -72,7 +73,13 @@ export const ListPage: FunctionComponent = () => {
   );
 
   if (!listItems || !list) {
-    return <Trans>Loading</Trans>;
+    return (
+      <div className="flex justify-center w-full">
+        <div className="flex flex-row flex-wrap items-grid">
+          <GridSkeleton count={12} />
+        </div>
+      </div>
+    );
   }
 
   return (

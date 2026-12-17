@@ -1,3 +1,43 @@
 @tailwind base;
 @tailwind components;
 @tailwind utilities;
+
+/* Poster hover lift + title reveal: only on devices that can
+   actually hover with a fine pointer, so touch taps never leave
+   a stuck hover state. Tailwind 3.0 has no hover-capability
+   variant, hence plain CSS. */
+.poster-hover-meta {
+  opacity: 0;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .poster-card {
+    transition:
+      transform 180ms ease,
+      box-shadow 180ms ease;
+  }
+
+  .poster-card:hover {
+    transform: translateY(-5px);
+    box-shadow: 0 12px 28px rgba(0, 0, 0, 0.45);
+  }
+
+  .poster-card .poster-hover-meta {
+    transition: opacity 180ms ease;
+  }
+
+  .poster-card:hover .poster-hover-meta {
+    opacity: 1;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .poster-card,
+  .poster-card .poster-hover-meta {
+    transition: none;
+  }
+
+  .poster-card:hover {
+    transform: none;
+  }
+}
