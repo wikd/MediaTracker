@@ -69,8 +69,6 @@ export const HomePage: FunctionComponent = () => {
   return (
     <>
       <div className="px-2">
-        <StatisticsSummary />
-
         <Segment
           title={t`Upcoming`}
           items={upcomingEpisodes}
@@ -130,6 +128,8 @@ export const HomePage: FunctionComponent = () => {
             },
           }}
         />
+
+        <StatisticsSummary />
       </div>
     </>
   );
