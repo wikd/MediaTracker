@@ -1,15 +1,66 @@
 import axios from 'axios';
 
-const CLIENT_ID =
-  'b3d93fd4c53d78d61b18e0f0bf7ad5153de323788dbc0be1a3627205a36e89f5';
+import { GlobalConfiguration } from 'src/repository/globalSettings';
 
-const CLIENT_SECRET =
-  '4274a0fcefea5877bb94323033fe945a65528c2112411cadc091bb164173c377';
+export const TRAKT_NOT_CONFIGURED_MESSAGE =
+  'Trakt import is not configured: set TRAKT_CLIENT_ID ' +
+  '(create a free API app at https://trakt.tv/oauth/applications) and restart.';
+
+export class TraktNotConfiguredError extends Error {
+  constructor() {
+    super(TRAKT_NOT_CONFIGURED_MESSAGE);
+    this.name = 'TraktNotConfiguredError';
+  }
+}
+
+export class TraktApiError extends Error {
+  readonly status?: number;
+
+  constructor(message: string, status?: number) {
+    super(message);
+    this.name = 'TraktApiError';
+    this.status = status;
+  }
+}
+
+const toTraktApiError = (error: unknown): TraktApiError => {
+  const status = (error as { response?: { status?: number } })?.response
+    ?.status;
+
+  return new TraktApiError(
+    status
+      ? `Trakt API request failed with status ${status}. ` +
+          'Check that TRAKT_CLIENT_ID is correct.'
+      : `Trakt API request failed: ${String(error)}`,
+    status
+  );
+};
+
 
 export class TraktTvExport {
+  private readonly clientId?: string;
+  private readonly clientSecret?: string;
   private deviceCode: TraktApi.DeviceCodeResponse;
   private deviceToken: TraktApi.DeviceTokenResponse;
   private deviceCodeAcquiredAt: Date;
+
+  constructor(
+    credentials: { clientId?: string; clientSecret?: string } = {
+      clientId: GlobalConfiguration.configuration.traktClientId,
+      clientSecret: GlobalConfiguration.configuration.traktClientSecret,
+    }
+  ) {
+    this.clientId = credentials.clientId || undefined;
+    this.clientSecret = credentials.clientSecret || undefined;
+  }
+
+  private assertConfigured() {
+    // Client secret is optional: Trakt no longer issues one for new
+    // apps (PKCE era); only legacy apps have a secret to send.
+    if (!this.clientId) {
+      throw new TraktNotConfiguredError();
+    }
+  }
 
   private hasDeviceCodeExpired() {
     return (
@@ -19,15 +70,22 @@ export class TraktTvExport {
   }
 
   async authenticate(onAuthenticated: (deviceCode: string) => Promise<void>) {
+    this.assertConfigured();
+
     if (!this.deviceCode || this.hasDeviceCodeExpired()) {
       this.deviceToken = undefined;
 
-      const res = await axios.post<TraktApi.DeviceCodeResponse>(
-        'https://api.trakt.tv/oauth/device/code',
-        {
-          client_id: CLIENT_ID,
-        }
-      );
+      let res;
+      try {
+        res = await axios.post<TraktApi.DeviceCodeResponse>(
+          'https://auth.trakt.tv/oauth/device/code',
+          {
+            client_id: this.clientId,
+          }
+        );
+      } catch (error) {
+        throw toTraktApiError(error);
+      }
 
       this.deviceCode = res.data;
       this.deviceCodeAcquiredAt = new Date();
@@ -35,11 +93,13 @@ export class TraktTvExport {
       const handler = async () => {
         try {
           const res = await axios.post<TraktApi.DeviceTokenResponse>(
-            'https://api.trakt.tv/oauth/device/token',
+            'https://auth.trakt.tv/oauth/device/token',
             {
               code: this.deviceCode.device_code,
-              client_secret: CLIENT_SECRET,
-              client_id: CLIENT_ID,
+              ...(this.clientSecret
+                ? { client_secret: this.clientSecret }
+                : {}),
+              client_id: this.clientId,
             },
             {
               headers: { 'Content-Type': 'application/json' },
@@ -73,7 +133,7 @@ export class TraktTvExport {
     return {
       'Content-type': 'application/json',
       'trakt-api-version': 2,
-      'trakt-api-key': CLIENT_ID,
+      'trakt-api-key': this.clientId,
       Authorization: `Bearer ${this.deviceToken.access_token}`,
     };
   }

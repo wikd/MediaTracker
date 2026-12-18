@@ -2,7 +2,7 @@
   "openapi": "3.0.0",
   "info": {
     "title": "MediaTracker",
-    "version": "0.2.11",
+    "version": "0.3.0",
     "license": {
       "name": "MIT",
       "url": "https://opensource.org/licenses/MIT"
@@ -107,6 +107,14 @@
                   "rawgApiKey": {
                     "type": "string",
                     "nullable": true
+                  },
+                  "traktClientId": {
+                    "type": "string",
+                    "nullable": true
+                  },
+                  "traktClientSecret": {
+                    "type": "string",
+                    "nullable": true
                   }
                 }
               }
@@ -167,6 +175,14 @@
                           "nullable": true
                         },
                         "rawgApiKey": {
+                          "type": "string",
+                          "nullable": true
+                        },
+                        "traktClientId": {
+                          "type": "string",
+                          "nullable": true
+                        },
+                        "traktClientSecret": {
                           "type": "string",
                           "nullable": true
                         }
@@ -2455,18 +2471,25 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "type": "object",
-                  "properties": {
-                    "userCode": {
-                      "type": "string"
+                  "oneOf": [
+                    {
+                      "type": "object",
+                      "properties": {
+                        "userCode": {
+                          "type": "string"
+                        },
+                        "verificationUrl": {
+                          "type": "string"
+                        }
+                      },
+                      "required": [
+                        "userCode",
+                        "verificationUrl"
+                      ]
                     },
-                    "verificationUrl": {
-                      "type": "string"
+                    {
+                      "$ref": "#/components/schemas/RequestError"
                     }
-                  },
-                  "required": [
-                    "userCode",
-                    "verificationUrl"
                   ]
                 }
               }

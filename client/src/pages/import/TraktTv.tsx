@@ -3,7 +3,7 @@ import { useMutation, useQuery } from 'react-query';
 import { useSpring, animated } from 'react-spring';
 import { Plural, t, Trans } from '@lingui/macro';
 
-import { mediaTrackerApi } from 'src/api/api';
+import { FetchError, mediaTrackerApi } from 'src/api/api';
 import {
   ImportState,
   ImportTrakttv,
@@ -15,10 +15,20 @@ import { queryClient } from 'src/App';
 const useTraktTvImport = () => {
   const [_state, setState] = useState<ImportState>();
 
-  const { data: deviceCode } = useQuery(
+  const { data: deviceCodeResponse, error: deviceCodeError } = useQuery(
     ['import', 'TraktTv', 'device-code'],
-    mediaTrackerApi.importTrakttv.deviceToken
+    mediaTrackerApi.importTrakttv.deviceToken,
+    { retry: false }
   );
+
+  const deviceCode =
+    deviceCodeResponse && !('errorMessage' in deviceCodeResponse)
+      ? deviceCodeResponse
+      : undefined;
+  const deviceCodeResponseError =
+    deviceCodeResponse && 'errorMessage' in deviceCodeResponse
+      ? deviceCodeResponse.errorMessage
+      : undefined;
 
   const [state, setStateResponse] =
     useState<ImportTrakttv.State.ResponseBody>();
@@ -48,13 +58,18 @@ const useTraktTvImport = () => {
 
   return {
     deviceCode,
+    deviceCodeError: deviceCodeResponseError || deviceCodeError,
     state,
     startOver: startOverMutation.mutate,
   };
 };
 
 export const TraktTvImportPage: FunctionComponent = () => {
-  const { deviceCode, state, startOver } = useTraktTvImport();
+  const { deviceCode, deviceCodeError, state, startOver } =
+    useTraktTvImport();
+
+  const errorMessage =
+    state?.error || parseDeviceCodeError(deviceCodeError);
 
   return (
     <div className="flex flex-col justify-center w-full mt-4">
@@ -94,16 +109,18 @@ export const TraktTvImportPage: FunctionComponent = () => {
                   </div>
                 )}
               </div>
-            ) : (
+            ) : errorMessage ? (
               <>
-                <div className="text-2xl">{stateMap[state.state]}</div>
-                {state.error && (
-                  <div className="mt-2 text-red-500">{state.error}</div>
-                )}
+                <div className="text-2xl">{stateMap.error}</div>
+                <div className="mt-2 text-center text-red-500">
+                  {errorMessage}
+                </div>
               </>
+            ) : (
+              <div className="text-2xl">{stateMap[state.state]}</div>
             )}
 
-            {state.state === 'imported' && (
+            {(state.state === 'imported' || errorMessage) && (
               <>
                 <div className="mt-2 btn" onClick={() => startOver()}>
                   <Trans>Start over</Trans>
@@ -130,6 +147,26 @@ export const TraktTvImportPage: FunctionComponent = () => {
       </div>
     </div>
   );
+};
+
+const parseDeviceCodeError = (error: unknown): string | undefined => {
+  if (!error) {
+    return undefined;
+  }
+
+  if (error instanceof FetchError && error.body) {
+    try {
+      const body = JSON.parse(error.body);
+
+      if (typeof body?.errorMessage === 'string') {
+        return body.errorMessage;
+      }
+    } catch {
+      // fall through to the generic message below
+    }
+  }
+
+  return error instanceof Error ? error.message : String(error);
 };
 
 const stateMap: Record<ImportState, string> = {

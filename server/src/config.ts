@@ -60,6 +60,8 @@ export class Config {
   static readonly IGDB_CLIENT_ID = process.env.IGDB_CLIENT_ID;
   static readonly IGDB_CLIENT_SECRET = process.env.IGDB_CLIENT_SECRET;
   static readonly RAWG_API_KEY = process.env.RAWG_API_KEY;
+  static readonly TRAKT_CLIENT_ID = process.env.TRAKT_CLIENT_ID;
+  static readonly TRAKT_CLIENT_SECRET = process.env.TRAKT_CLIENT_SECRET;
 
   static readonly HOSTNAME = process.env.HOSTNAME || '127.0.0.1';
   static readonly PORT = Number(process.env.PORT) || 7481;

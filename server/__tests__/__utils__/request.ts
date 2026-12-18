@@ -23,6 +23,13 @@ export const request = (
         query: args.requestQuery,
       } as unknown as Express.Request,
       {
+        status: (statusCode: number) => ({
+          send: (data: unknown) =>
+            resolve({
+              statusCode: statusCode,
+              data: data,
+            }),
+        }),
         send: (data: unknown) =>
           resolve({
             statusCode: 200,

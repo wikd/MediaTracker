@@ -38,8 +38,8 @@ for details.
 - Calendar, statistics, multiple users, REST API
 - Notifications via gotify, ntfy, Pushbullet, Discord, Pushover and
   Pushsafer
-- Import from [Trakt](https://trakt.tv) and
-  [Goodreads](https://www.goodreads.com)
+- Import from [Trakt](https://trakt.tv) (bring your own free Trakt API
+  app credentials, see below) and [Goodreads](https://www.goodreads.com)
 - Clean neutral dark theme (light theme also available), skeleton
   loading states, poster hover reveal on desktop
 - Plex webhook and Jellyfin/Kodi plugin integrations inherited from
@@ -85,6 +85,11 @@ services:
       # TMDB_API_KEY: your-tmdb-key
       # IGDB_CLIENT_ID: your-igdb-client-id
       # IGDB_CLIENT_SECRET: your-igdb-client-secret
+      # Optional, only for Trakt import (free app:
+      # https://trakt.tv/oauth/applications — new apps get a
+      # client id only, no secret):
+      # TRAKT_CLIENT_ID: your-trakt-client-id
+      # TRAKT_CLIENT_SECRET: your-trakt-client-secret  # legacy apps only
 ```
 
 Then open http://localhost:7481 and create an account.
@@ -139,6 +144,8 @@ docker run -p 7481:7481 mediatracker
 | `RAWG_API_KEY`       | RAWG API key for game lookup (free, email signup at rawg.io/apidocs)        |
 | `IGDB_CLIENT_ID`     | Optional IGDB/Twitch client id for game lookup                              |
 | `IGDB_CLIENT_SECRET` | Optional IGDB/Twitch client secret                                          |
+| `TRAKT_CLIENT_ID`    | Optional. Your own Trakt API app client id, required for Trakt import (free app at [trakt.tv/oauth/applications](https://trakt.tv/oauth/applications)) |
+| `TRAKT_CLIENT_SECRET` | Optional, legacy only. New Trakt apps are issued a client id only (no secret); set this only if your older app has one |
 | `DATABASE_CLIENT`    | `better-sqlite3` (default) or `pg`                                          |
 | `DATABASE_PATH`      | SQLite database path                                                        |
 | `DATABASE_URL`       | Postgres connection string                                                  |

@@ -397,6 +397,28 @@ episode card, then Cast strip (mockup A).
   (title + year), anime → AniList, books → Goodreads.
   Client-only (`Details.tsx`, inline SVG icon).
 
+## Trakt import credentials (2026-12-18)
+
+- Bundled upstream Trakt client id/secret removed: Trakt returns
+  HTTP 403 for them, which left the import page stuck on
+  "Uninitialized" forever (device-token request failed silently).
+- `TRAKT_CLIENT_ID` env var wired through (secret optional/legacy:
+  Trakt stopped issuing client secrets for new apps in Oct 2026,
+  PKCE era; sent only if set). OAuth device code/token requests go
+  to `auth.trakt.tv`, data calls stay on `api.trakt.tv`. Env vars
+  wired through
+  Config -> Configuration/GlobalConfiguration like RAWG/IGDB. No
+  bundled fallback. TraktTvExport reads GlobalConfiguration (explicit
+  credentials injectable for tests) and throws
+  TraktNotConfiguredError before any request when unset.
+- Device-token endpoint catches auth errors: 400 + RequestError body
+  when not configured, 502 with the Trakt HTTP status otherwise;
+  import state becomes `error` with the message, and retry from the
+  error state is allowed. Client page displays the error (from SSE
+  state or the device-code query) with a Start over button.
+- Only Trakt API usage in the codebase is the import (export/
+  trakttv.ts); traktId fields elsewhere are just external ids.
+
 ## Remaining
 
 - [ ] Docker image publishing via GitHub Actions (build is slow: libvips
@@ -406,7 +428,8 @@ episode card, then Cast strip (mockup A).
       history can move over.
 - [ ] Further dependency bumps: client deps, sharp, express 5 evaluation,
       Node base image in Dockerfile (currently node:20-alpine3.20).
-- [ ] Trakt import is broken upstream because Trakt paywalled its API;
-      consider a Trakt export-zip importer if wanted.
+- [ ] Trakt import now needs the user's own Trakt API app credentials
+      (bundled upstream ones revoked); if Trakt's API paywall blocks
+      free apps too, consider a Trakt export-zip importer.
 - [ ] Decide on the bundled TMDB key long-term (keep as fallback vs.
       require own key).

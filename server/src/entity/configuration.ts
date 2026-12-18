@@ -6,6 +6,8 @@ export type Configuration = {
   igdbClientId?: string;
   igdbClientSecret?: string;
   rawgApiKey?: string;
+  traktClientId?: string;
+  traktClientSecret?: string;
 };
 
 export type ServerLang = 'da' | 'de' | 'en' | 'es' | 'fr' | 'ko' | 'pt';

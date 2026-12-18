@@ -4,7 +4,12 @@ import _ from 'lodash';
 import { MediaItemBaseWithSeasons, MediaType } from 'src/entity/mediaItem';
 import { Seen } from 'src/entity/seen';
 import { UserRating } from 'src/entity/userRating';
-import { TraktApi, TraktTvExport } from 'src/export/trakttv';
+import {
+  TraktApi,
+  TraktNotConfiguredError,
+  TraktTvExport,
+} from 'src/export/trakttv';
+import { RequestError, toRequestErrorObject } from 'src/requestError';
 import { findMediaItemByExternalIdInExternalSources } from 'src/metadata/findByExternalId';
 import { listRepository } from 'src/repository/list';
 import { listItemRepository } from 'src/repository/listItemRepository';
@@ -273,10 +278,12 @@ export class TraktTvImportController {
   getUserCode = createExpressRoute<{
     method: 'get';
     path: '/api/import-trakttv/device-token';
-    responseBody: {
-      userCode: string;
-      verificationUrl: string;
-    };
+    responseBody:
+      | {
+          userCode: string;
+          verificationUrl: string;
+        }
+      | RequestError;
   }>(async (req, res) => {
     const userId = Number(req.user);
 
@@ -288,12 +295,17 @@ export class TraktTvImportController {
 
     if (
       importState.state === 'uninitialized' ||
+      importState.state === 'error' ||
       (importState.deviceCode?.expiresAt <= new Date() &&
         !importState.exportSummary)
     ) {
       const traktTvImport = new TraktTvExport();
 
-      const deviceCode = await traktTvImport.authenticate(async (userCode) => {
+      let deviceCode: Awaited<
+        ReturnType<typeof TraktTvExport.prototype.authenticate>
+      >;
+      try {
+        deviceCode = await traktTvImport.authenticate(async (userCode) => {
         try {
           if (userCode !== this.importState.get(userId)?.deviceCode?.userCode) {
             return;
@@ -638,7 +650,22 @@ export class TraktTvImportController {
             error: String(error),
           });
         }
-      });
+        });
+      } catch (error) {
+        const message =
+          error instanceof Error ? error.message : String(error);
+
+        this.updateState({
+          userId: userId,
+          state: 'error',
+          error: message,
+        });
+
+        res
+          .status(error instanceof TraktNotConfiguredError ? 400 : 502)
+          .send(toRequestErrorObject(message));
+        return;
+      }
 
       this.updateState({
         userId: userId,

@@ -1,5 +1,20 @@
 # Changelog
 
+## Unreleased
+
+### Fixed
+
+- **Trakt import no longer hangs on "Uninitialized".** The bundled
+  upstream Trakt credentials were revoked (Trakt returns HTTP 403), so
+  they have been removed. Trakt import now uses your own free Trakt API
+  app credentials via `TRAKT_CLIENT_ID` (create an app at
+  https://trakt.tv/oauth/applications; new apps get an id only, no
+  secret — `TRAKT_CLIENT_SECRET` is optional for legacy apps).
+  OAuth requests now go to `auth.trakt.tv` per Trakt's current docs.
+  Without
+  them, the import page shows a clear "not configured" error instead
+  of hanging; Trakt API errors are surfaced with their HTTP status.
+
 ## v0.3.0 — 2026-12-18
 
 First release of this fork, based on upstream

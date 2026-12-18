@@ -2,6 +2,12 @@ import axios from 'axios';
 import { parseISO } from 'date-fns';
 
 import { TraktTvImportController } from 'src/controllers/import/traktTv';
+import {
+  TRAKT_NOT_CONFIGURED_MESSAGE,
+  TraktNotConfiguredError,
+  TraktTvExport,
+} from 'src/export/trakttv';
+import { GlobalConfiguration } from 'src/repository/globalSettings';
 import { Database } from 'src/dbconfig';
 
 import { Data } from '__tests__/__utils__/data';
@@ -30,7 +36,7 @@ describe('TraktTv import', () => {
     mockedAxios.post.mockImplementation(
       async (url) =>
         ({
-          'https://api.trakt.tv/oauth/device/code': {
+          'https://auth.trakt.tv/oauth/device/code': {
             data: {
               device_code:
                 '2e86272e5dcc6b0296228ec473891162cbc11075846e5be7b1ce8666904eb3c',
@@ -41,7 +47,7 @@ describe('TraktTv import', () => {
             },
             status: 200,
           },
-          'https://api.trakt.tv/oauth/device/token': {
+          'https://auth.trakt.tv/oauth/device/token': {
             data: {
               access_token:
                 '8dc159aa975093a44b0e0052ba8afd99aff8044e9532a7d5e1bc638833ebac3b',
@@ -64,6 +70,70 @@ describe('TraktTv import', () => {
     });
 
     expect(res.data).toEqual({ state: 'uninitialized' });
+  });
+
+  test('missing credentials fail visibly instead of hanging', async () => {
+    GlobalConfiguration.update({
+      traktClientId: undefined,
+      traktClientSecret: undefined,
+    });
+
+    const res = await request(traktTvImportController.getUserCode, {
+      userId: Data.user.id,
+    });
+
+    expect(res.statusCode).toEqual(400);
+    expect(res.data).toEqual({
+      errorMessage: TRAKT_NOT_CONFIGURED_MESSAGE,
+      MediaTrackerError: true,
+    });
+    expect(mockedAxios.post).not.toHaveBeenCalled();
+
+    const stateRes = await request(traktTvImportController.state, {
+      userId: Data.user.id,
+    });
+
+    expect(stateRes.data).toMatchObject({
+      state: 'error',
+      error: TRAKT_NOT_CONFIGURED_MESSAGE,
+    });
+  });
+
+  test('TraktTvExport throws when credentials are missing', async () => {
+    await expect(
+      new TraktTvExport({}).authenticate(async () => undefined)
+    ).rejects.toBeInstanceOf(TraktNotConfiguredError);
+  });
+
+  test('device code failure surfaces error state with status', async () => {
+    // New Trakt apps get a client id only, no secret.
+    GlobalConfiguration.update({
+      traktClientId: 'test-client-id',
+      traktClientSecret: undefined,
+    });
+
+    mockedAxios.post.mockRejectedValueOnce({
+      response: { status: 403 },
+    });
+
+    const res = await request(traktTvImportController.getUserCode, {
+      userId: Data.user.id,
+    });
+
+    expect(res.statusCode).toEqual(502);
+    expect(res.data).toMatchObject({
+      errorMessage: expect.stringContaining('status 403'),
+      MediaTrackerError: true,
+    });
+
+    const stateRes = await request(traktTvImportController.state, {
+      userId: Data.user.id,
+    });
+
+    expect(stateRes.data).toMatchObject({
+      state: 'error',
+      error: expect.stringContaining('status 403'),
+    });
   });
 
   test('should import', async () => {
@@ -287,6 +357,16 @@ describe('TraktTv import', () => {
       userCode: '12345678',
       verificationUrl: 'https://trakt.tv/activate',
     });
+
+    expect(mockedAxios.post).toHaveBeenCalledWith(
+      'https://auth.trakt.tv/oauth/device/code',
+      { client_id: 'test-client-id' }
+    );
+    expect(mockedAxios.post).toHaveBeenCalledWith(
+      'https://auth.trakt.tv/oauth/device/token',
+      expect.not.objectContaining({ client_secret: expect.anything() }),
+      expect.anything()
+    );
 
     const getStateResponse = await request(traktTvImportController.state, {
       userId: Data.user.id,

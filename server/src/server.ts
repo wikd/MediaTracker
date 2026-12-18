@@ -203,6 +203,8 @@ type ApplicationConfig = {
   igdbClientId?: string;
   igdbClientSecret?: string;
   rawgApiKey?: string;
+  traktClientId?: string;
+  traktClientSecret?: string;
   demo?: boolean;
 };
 export class Application {
@@ -232,6 +234,8 @@ export class Application {
         igdbClientId: this.#config.igdbClientId,
         igdbClientSecret: this.#config.igdbClientSecret,
         rawgApiKey: this.#config.rawgApiKey,
+        traktClientId: this.#config.traktClientId,
+        traktClientSecret: this.#config.traktClientSecret,
       });
     } else {
       await configurationRepository.update({
@@ -241,6 +245,10 @@ export class Application {
         igdbClientSecret:
           this.#config.igdbClientSecret || configuration.igdbClientSecret,
         rawgApiKey: this.#config.rawgApiKey || configuration.rawgApiKey,
+        traktClientId:
+          this.#config.traktClientId || configuration.traktClientId,
+        traktClientSecret:
+          this.#config.traktClientSecret || configuration.traktClientSecret,
       });
     }
 
@@ -287,6 +295,8 @@ export const initialize = async (args: {
   igdbClientId?: string;
   igdbClientSecret?: string;
   rawgApiKey?: string;
+  traktClientId?: string;
+  traktClientSecret?: string;
   demo?: boolean;
 }) => {
   const {
@@ -295,6 +305,8 @@ export const initialize = async (args: {
     igdbClientId,
     igdbClientSecret,
     rawgApiKey,
+    traktClientId,
+    traktClientSecret,
     demo,
   } = args;
   Config.migrate();
@@ -318,6 +330,8 @@ export const initialize = async (args: {
       igdbClientId: igdbClientId,
       igdbClientSecret: igdbClientSecret,
       rawgApiKey: rawgApiKey,
+      traktClientId: traktClientId,
+      traktClientSecret: traktClientSecret,
     });
   } else {
     await configurationRepository.update({
@@ -326,6 +340,8 @@ export const initialize = async (args: {
       igdbClientId: igdbClientId || configuration.igdbClientId,
       igdbClientSecret: igdbClientSecret || configuration.igdbClientSecret,
       rawgApiKey: rawgApiKey || configuration.rawgApiKey,
+      traktClientId: traktClientId || configuration.traktClientId,
+      traktClientSecret: traktClientSecret || configuration.traktClientSecret,
     });
   }
 
@@ -414,6 +430,8 @@ export const createAndStartServer = async () => {
       igdbClientId: Config.IGDB_CLIENT_ID,
       igdbClientSecret: Config.IGDB_CLIENT_SECRET,
       rawgApiKey: Config.RAWG_API_KEY,
+      traktClientId: Config.TRAKT_CLIENT_ID,
+      traktClientSecret: Config.TRAKT_CLIENT_SECRET,
       demo: Config.DEMO,
     });
     server = new Server({

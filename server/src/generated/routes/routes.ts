@@ -294,6 +294,8 @@ router.patch(
         igdbClientId: { type: ['string', 'null'] },
         igdbClientSecret: { type: ['string', 'null'] },
         rawgApiKey: { type: ['string', 'null'] },
+        traktClientId: { type: ['string', 'null'] },
+        traktClientSecret: { type: ['string', 'null'] },
       },
     },
   }),

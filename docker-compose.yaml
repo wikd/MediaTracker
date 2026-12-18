@@ -18,4 +18,9 @@ services:
       # TMDB_API_KEY: your-tmdb-key
       # IGDB_CLIENT_ID: your-igdb-client-id
       # IGDB_CLIENT_SECRET: your-igdb-client-secret
+      # Optional, only for Trakt import (free app:
+      # https://trakt.tv/oauth/applications — new apps get a
+      # client id only, no secret):
+      # TRAKT_CLIENT_ID: your-trakt-client-id
+      # TRAKT_CLIENT_SECRET: your-trakt-client-secret  # legacy apps only
     image: ghcr.io/wikd/mediatracker:latest
