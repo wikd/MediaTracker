@@ -419,12 +419,13 @@ episode card, then Cast strip (mockup A).
 - Only Trakt API usage in the codebase is the import (export/
   trakttv.ts); traktId fields elsewhere are just external ids.
 
-## Release v0.3.1 (2026-12-18)
+## Release v0.3.0 (2026-12-18)
 
-- Patch release for the Trakt import fix above (Daniel confirmed
-  working on his deployment). Version bumped 0.3.0 → 0.3.1,
-  CHANGELOG Unreleased section finalized as v0.3.1, release notes
-  drafted for Daniel to paste into the GitHub Release.
+- First release of this fork. The Trakt import fix above (Daniel
+  confirmed working on his deployment) is included in v0.3.0 rather
+  than a separate patch release, since no earlier fork release was
+  published. CHANGELOG and release notes cover everything in one
+  v0.3.0 entry.
 
 ## Remaining
 
