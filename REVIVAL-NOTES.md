@@ -419,6 +419,13 @@ episode card, then Cast strip (mockup A).
 - Only Trakt API usage in the codebase is the import (export/
   trakttv.ts); traktId fields elsewhere are just external ids.
 
+## Release v0.3.1 (2026-12-18)
+
+- Patch release for the Trakt import fix above (Daniel confirmed
+  working on his deployment). Version bumped 0.3.0 → 0.3.1,
+  CHANGELOG Unreleased section finalized as v0.3.1, release notes
+  drafted for Daniel to paste into the GitHub Release.
+
 ## Remaining
 
 - [ ] Docker image publishing via GitHub Actions (build is slow: libvips
