@@ -1,181 +1,153 @@
-# MediaTracker &middot; [![GitHub license](https://img.shields.io/badge/license-MIT-blue.svg)](https://github.com/bonukai/MediaTracker/blob/main/LICENSE.md) [![Join the chat at https://gitter.im/bonukai/MediaTracker](https://badges.gitter.im/bonukai/MediaTracker.svg)](https://gitter.im/bonukai/MediaTracker?utm_source=badge&utm_medium=badge&utm_campaign=pr-badge&utm_content=badge) [![Crowdin](https://badges.crowdin.net/mediatracker/localized.svg)](https://crowdin.com/project/mediatracker) [![Docker Image Size (latest by date)](https://img.shields.io/docker/image-size/bonukai/mediatracker)](https://hub.docker.com/r/bonukai/mediatracker) [![Docker Pulls](https://img.shields.io/docker/pulls/bonukai/mediatracker)](https://hub.docker.com/r/bonukai/mediatracker) [![CodeFactor](https://www.codefactor.io/repository/github/bonukai/mediatracker/badge)](https://www.codefactor.io/repository/github/bonukai/mediatracker) [![codecov](https://codecov.io/gh/bonukai/MediaTracker/branch/main/graph/badge.svg?token=CPMW6R7M1Z)](https://codecov.io/gh/bonukai/MediaTracker)
+# MediaTracker
 
-Self hosted platform for tracking movies, tv shows, anime, video games and books, highly inspired by [flox](https://github.com/devfake/flox)
+[![GitHub license](https://img.shields.io/badge/license-MIT-blue.svg)](https://github.com/wikd/MediaTracker/blob/main/LICENSE.md)
+[![Docker image](https://img.shields.io/badge/ghcr.io-wikd%2Fmediatracker-blue)](https://github.com/wikd/MediaTracker/pkgs/container/mediatracker)
 
-# Demo
+Self-hosted platform for tracking **movies, TV shows, anime, video games
+and books** in a single lightweight container (SQLite by default, no
+worker queue, no Redis).
 
-[mediatracker.app](https://mediatracker.app/)\
-Username: **demo**\
-Password: **demo**
+This is a maintained fork of
+[bonukai/MediaTracker](https://github.com/bonukai/MediaTracker), revived
+in December 2025 after upstream went quiet at v0.2.11. The original was
+highly inspired by [flox](https://github.com/devfake/flox). All credit
+for the foundation goes to bonukai; this fork fixes bugs, swaps
+audiobooks for anime, adds a RAWG games provider, and reworks the UI.
+See [CHANGELOG.md](CHANGELOG.md) and [REVIVAL-NOTES.md](REVIVAL-NOTES.md)
+for details.
 
-# API Documentation
+> **Note:** audiobook tracking was removed in this fork (replaced by
+> anime). Upgrading an existing upstream database deletes audiobook
+> items and their history — back up first if that matters to you.
 
-[https://bonukai.github.io/MediaTracker/](https://bonukai.github.io/MediaTracker/)
+## Features
 
-# Installation
+- Track movies, TV shows (per-episode), anime (episode progress),
+  games and books: watchlist, seen/read/played history, ratings,
+  reviews, custom lists
+- Details pages with backdrop hero and ambient glow, up-next episode
+  card (still, description, mark watched), cast strip with links to
+  provider person pages, content rating badge (MPAA / TV / ESRB /
+  18+), where-to-watch, and a similar-titles strip
+- External search button beside the title (IGDB for games, IMDb for
+  movies/TV, AniList for anime, Goodreads for books)
+- Search bar filters your library as you type; press Enter to search
+  online providers
+- Home page with upcoming / next-episode / recently-released scroll
+  rows and a statistics summary
+- Calendar, statistics, multiple users, REST API
+- Notifications via gotify, ntfy, Pushbullet, Discord, Pushover and
+  Pushsafer
+- Import from [Trakt](https://trakt.tv) and
+  [Goodreads](https://www.goodreads.com)
+- Clean neutral dark theme (light theme also available), skeleton
+  loading states, poster hover reveal on desktop
+- Plex webhook and Jellyfin/Kodi plugin integrations inherited from
+  upstream
 
-## Building from source
+## Metadata providers
+
+| Provider                                | Media type     | API key                                              |
+| --------------------------------------- | -------------- | ---------------------------------------------------- |
+| [TMDB](https://www.themoviedb.org/)     | movie, tv show | Bundled fallback key; set `TMDB_API_KEY` to use your own |
+| [AniList](https://anilist.co/)          | anime          | None needed                                          |
+| [RAWG](https://rawg.io/)                | video game     | Free key from [rawg.io/apidocs](https://rawg.io/apidocs) (email signup) |
+| [IGDB](https://www.igdb.com/)           | video game     | Twitch developer app (`IGDB_CLIENT_ID`/`IGDB_CLIENT_SECRET`) |
+| [Open Library](https://openlibrary.org/) | books         | None needed                                          |
+
+For games: if only `RAWG_API_KEY` is set, RAWG is used for search; if
+IGDB credentials are configured, IGDB is the default. Items already
+tracked from one provider keep refreshing from that provider.
+
+## Installation
+
+### Docker Compose (recommended)
+
+```yaml
+services:
+  mediatracker:
+    image: ghcr.io/wikd/mediatracker:latest
+    container_name: mediatracker
+    restart: unless-stopped
+    ports:
+      - 7481:7481
+    volumes:
+      - ./data:/storage
+      - ./assets:/assets
+      - ./logs:/logs
+    environment:
+      TZ: Europe/London
+      SERVER_LANG: en
+      TMDB_LANG: en
+      # Optional, recommended for games:
+      # RAWG_API_KEY: your-rawg-key
+      # Optional overrides:
+      # TMDB_API_KEY: your-tmdb-key
+      # IGDB_CLIENT_ID: your-igdb-client-id
+      # IGDB_CLIENT_SECRET: your-igdb-client-secret
+```
+
+Then open http://localhost:7481 and create an account.
+
+### Docker
 
 ```bash
-git clone https://github.com/bonukai/MediaTracker.git
+docker run -d \
+    --name mediatracker \
+    -p 7481:7481 \
+    -v /path/to/data:/storage \
+    -v /path/to/assets:/assets \
+    -v /path/to/logs:/logs \
+    -e TZ=Europe/London \
+    ghcr.io/wikd/mediatracker:latest
+```
+
+### Building from source
+
+```bash
+git clone https://github.com/wikd/MediaTracker.git
 cd MediaTracker
 npm install
 npm run build
 npm run start
 ```
 
-## From npm
-
-```
-npm install -g mediatracker
-mediatracker
-```
-
-Database file, logs and assets will be saved in `$HOME/.mediatracker`
-
-## With docker
-
-## Version Tags
-
-| Tag      | Description     |
-| -------- | --------------- |
-| latest   | stable releases |
-| unstable | pre-releases    |
+Or build the Docker image yourself:
 
 ```bash
-docker volume create assets
-docker run \
-    -d \
-    --name mediatracker \
-    -p 7481:7481 \
-    -v /home/YOUR_HOME_DIRECTORY/.config/mediatracker/data:/storage \
-    -v assets:/assets \
-    -e TMDB_LANG=en \
-    -e TZ=Europe/London \
-    bonukai/mediatracker:latest
-```
-
-## With docker-compose
-
-```bash
-version: "3"
-services:
-  mediatracker:
-    container_name: mediatracker
-    ports:
-      - 7481:7481
-    volumes:
-      - /home/YOUR_HOME_DIRECTORY/.config/mediatracker/data:/storage
-      - assetsVolume:/assets
-    environment:
-      SERVER_LANG: en
-      TMDB_LANG: en
-      TZ: Europe/London
-    image: bonukai/mediatracker:latest
-
-volumes:
-  assetsVolume: null
-```
-
-### Parameters
-
-| Parameter   | Function                |
-| ----------- | ----------------------- |
-| -p 7481     | Port web API            |
-| -v /storage | Directory with database |
-| -v /assets  | Posters directory       |
-| -v /logs    | Logs directory          |
-
-### Environment variables
-
-| Name               | Description                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                      |
-| ------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| TMDB_LANG          | ISO 639-1 country code, one of: `om`, `ab`, `aa`, `af`, `sq`, `am`, `ar`, `hy`, `as`, `ay`, `az`, `ba`, `eu`, `bn`, `dz`, `bh`, `bi`, `br`, `bg`, `my`, `be`, `km`, `ca`, `zh`, `co`, `hr`, `cs`, `da`, `nl`, `en`, `eo`, `et`, `fo`, `fj`, `fi`, `fr`, `fy`, `gl`, `ka`, `de`, `el`, `kl`, `gn`, `gu`, `ha`, `he`, `hi`, `hu`, `is`, `id`, `ia`, `ie`, `ik`, `iu`, `ga`, `it`, `ja`, `jw`, `kn`, `ks`, `kk`, `rw`, `ky`, `rn`, `ko`, `ku`, `lo`, `la`, `lv`, `ln`, `lt`, `mk`, `mg`, `ms`, `ml`, `mt`, `mi`, `mr`, `mo`, `mn`, `na`, `ne`, `no`, `oc`, `or`, `ps`, `fa`, `pl`, `pt`, `pa`, `qu`, `rm`, `ro`, `ru`, `sm`, `sg`, `sa`, `gd`, `sr`, `sh`, `st`, `tn`, `sn`, `sd`, `si`, `ss`, `sk`, `sl`, `so`, `es`, `su`, `sw`, `sv`, `tl`, `tg`, `ta`, `tt`, `te`, `th`, `bo`, `ti`, `to`, `ts`, `tr`, `tk`, `tw`, `ug`, `uk`, `ur`, `uz`, `vi`, `vo`, `cy`, `wo`, `xh`, `yi`, `yo`, `za`, `zu` |
-| SERVER_LANG        | ISO 639-1 country code, one of: `da`, `de`, `en`, `es`, `fr`, `ko`, `pt`                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                         |
-| DATABASE_CLIENT    | Database client: `better-sqlite3` or `pg`                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                        |
-| DATABASE_PATH      | Only for sqlite, path to database                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                |
-| DATABASE_URL       | Connection string                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                |
-| DATABASE_HOST      | Database host                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                    |
-| DATABASE_PORT      | Database port                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                    |
-| DATABASE_USER      | Database user                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                    |
-| DATABASE_PASSWORD  | Database password                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                |
-| DATABASE_DATABASE  | Database name                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                    |
-| IGDB_CLIENT_ID     | IGDB API key, needed for game lookup                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                             |
-| IGDB_CLIENT_SECRET | IGDB secret                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                      |
-| PUID               | UserID                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                           |
-| PGID               | GroupID                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                          |
-| TZ                 | Timezone, for example `Europe/London`, see [full list](https://en.wikipedia.org/wiki/List_of_tz_database_time_zones)                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                             |
-| ASSETS_PATH        | Directory for posters and backdrops, defaults to '$HOME/.mediatracker/img'                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                       |
-| LOGS_PATH          | Directory for logs, defaults to '$HOME/.mediatracker/logs'                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                       |
-| HOSTNAME           | IP address that the server will listen on                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                        |
-| PORT               | Port that the server will listen on                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                       |
-
-## Heroku
-
-[![Deploy](https://www.herokucdn.com/deploy/button.svg)](https://heroku.com/deploy)
-
-# Building docker image
-
-```bash
-docker build --tag mediatracker:latest https://github.com/bonukai/MediaTracker.git
+docker build --tag mediatracker:latest .
 docker run -p 7481:7481 mediatracker
 ```
 
-# Features
+## Parameters
 
--   notifications
--   calendar
--   multiple users
--   REST API
--   watchlist
--   docker image
--   import from [Trakt](https://trakt.tv)
--   import from [goodreads](https://www.goodreads.com)
+| Parameter   | Function                |
+| ----------- | ----------------------- |
+| `-p 7481`   | Port for the web UI/API |
+| `-v /storage` | Directory with database |
+| `-v /assets`  | Posters/backdrops directory |
+| `-v /logs`    | Logs directory          |
 
-# Import
+## Environment variables
 
-| Service                                | Imported data                                  |
-| -------------------------------------- | ---------------------------------------------- |
-| [Trakt](https://trakt.tv)              | Watchlist, watched history, ratings            |
-| [goodreads](https://www.goodreads.com) | Read, Currently Reading, Want to Read, ratings |
+| Name                 | Description                                                                 |
+| -------------------- | --------------------------------------------------------------------------- |
+| `TZ`                 | Timezone, e.g. `Europe/London` ([full list](https://en.wikipedia.org/wiki/List_of_tz_database_time_zones)) |
+| `SERVER_LANG`        | UI/server language, one of: `da`, `de`, `en`, `es`, `fr`, `ko`, `pt`        |
+| `TMDB_LANG`          | Language for TMDB metadata (ISO 639-1 code, e.g. `en`)                      |
+| `TMDB_API_KEY`       | Optional. Your own TMDB API key; a bundled fallback is used if unset        |
+| `RAWG_API_KEY`       | RAWG API key for game lookup (free, email signup at rawg.io/apidocs)        |
+| `IGDB_CLIENT_ID`     | Optional IGDB/Twitch client id for game lookup                              |
+| `IGDB_CLIENT_SECRET` | Optional IGDB/Twitch client secret                                          |
+| `DATABASE_CLIENT`    | `better-sqlite3` (default) or `pg`                                          |
+| `DATABASE_PATH`      | SQLite database path                                                        |
+| `DATABASE_URL`       | Postgres connection string                                                  |
+| `DATABASE_HOST` / `DATABASE_PORT` / `DATABASE_USER` / `DATABASE_PASSWORD` / `DATABASE_DATABASE` | Postgres connection settings |
+| `PUID` / `PGID`      | User/group id the container runs as                                         |
+| `ASSETS_PATH`        | Posters/backdrops directory (defaults under `$HOME/.mediatracker`)          |
+| `LOGS_PATH`          | Logs directory (defaults under `$HOME/.mediatracker`)                       |
+| `HOSTNAME` / `PORT`  | Address/port the server listens on                                          |
 
-# Metadata providers
+## License
 
-| Provider                                                                       | Media type     | Localization |
-| ------------------------------------------------------------------------------ | -------------- | :----------: |
-| [TMDB](https://www.themoviedb.org/)                                            | movie, tv show |      ✓       |
-| [IGDB](https://www.igdb.com/)\*                                                | video game     |      ✗       |
-| [AniList](https://anilist.co/) | anime | ✗ |
-| [Open Library](https://openlibrary.org/)                                       | books          |      ✗       |
-
-\* IGDB has a limit of 4 requests per second. Because of that IGDB API key is not provided with MediaTracker, it can be acquired [here](https://api-docs.igdb.com/#account-creation) and set in [http://localhost:7481/#/settings/configuration](http://localhost:7481/#/settings/configuration)
-
-# Notification platforms
-
--   [gotify](https://gotify.net)
--   [ntfy](https://ntfy.sh)
--   [Pushbullet](https://www.pushbullet.com)
--   [Discord](https://discord.com)
--   [Pushover](https://pushover.net)
--   [Pushsafer](https://www.pushsafer.com)
-
-# Integrations
-
--   [Jellyfin](https://jellyfin.org/) - [Plugin](https://github.com/bonukai/jellyfin-plugin-mediatracker), minimum MediaTracker version: `0.1.0`
--   [Plex](https://www.plex.tv/) - Generate Application token in your MediaTracker instance, and add a [webhook](https://app.plex.tv/desktop/#!/settings/webhooks) in plex `[your MediaTracker url]/api/plex?token=[MediaTracker Application Token]`
--   [Kodi](https://kodi.tv/) - [Plugin](https://github.com/bonukai/script.mediatracker), minimum MediaTracker version: `0.1.0`
-
-# Contributors
-
--   [URBANsUNITED](https://github.com/URBANsUNITED) (German translation)
-
-# Similar projects
-
--   [devfake/flox](https://github.com/devfake/flox)
--   [FuzzyGrim/Yamtrack](https://github.com/FuzzyGrim/Yamtrack)
--   [IgnisDa/ryot](https://github.com/IgnisDa/ryot)
--   [krateng/maloja](https://github.com/krateng/maloja)
--   [leepeuker/movary](https://github.com/leepeuker/movary)
--   [MaarifaMaarifa/series-troxide](https://github.com/MaarifaMaarifa/series-troxide)
--   [sbondCo/Watcharr](https://github.com/sbondCo/Watcharr)
-
+MIT, same as upstream. See [LICENSE.md](LICENSE.md).

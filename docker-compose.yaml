@@ -1,13 +1,21 @@
-version: '3'
 services:
   mediatracker:
-    container_name: MediaTracker
+    container_name: mediatracker
+    restart: unless-stopped
     ports:
       - 7481:7481
     volumes:
-      - ${HOME}/.config/mediatracker:/storage
-      - assetsVolume:/assets
-    image: bonukai/mediatracker
-
-volumes:
-  assetsVolume: null
+      - ${HOME}/.config/mediatracker/data:/storage
+      - ${HOME}/.config/mediatracker/assets:/assets
+      - ${HOME}/.config/mediatracker/logs:/logs
+    environment:
+      TZ: Europe/London
+      SERVER_LANG: en
+      TMDB_LANG: en
+      # Optional, recommended for games (free key: https://rawg.io/apidocs):
+      # RAWG_API_KEY: your-rawg-key
+      # Optional overrides:
+      # TMDB_API_KEY: your-tmdb-key
+      # IGDB_CLIENT_ID: your-igdb-client-id
+      # IGDB_CLIENT_SECRET: your-igdb-client-secret
+    image: ghcr.io/wikd/mediatracker:latest
