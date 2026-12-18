@@ -51,6 +51,40 @@ import {
 } from 'src/components/AddAndRemoveFromSeenHistoryButton';
 import { hasBeenSeenAtLeastOnce } from 'src/mediaItem';
 
+const externalSearchLink = (
+  mediaItem: MediaItemDetailsResponse
+): { label: string; href: string } => {
+  const title = encodeURIComponent(mediaItem.title);
+  const year = mediaItem.releaseDate
+    ? parseISO(mediaItem.releaseDate).getFullYear()
+    : undefined;
+
+  switch (mediaItem.mediaType) {
+    case 'video_game':
+      return {
+        label: 'Search IGDB',
+        href: `https://www.igdb.com/search?type=1&q=${title}`,
+      };
+    case 'anime':
+      return {
+        label: 'Search AniList',
+        href: `https://anilist.co/search/anime?search=${title}`,
+      };
+    case 'book':
+      return {
+        label: 'Search Goodreads',
+        href: `https://www.goodreads.com/search?q=${title}`,
+      };
+    default:
+      return {
+        label: 'Search IMDb',
+        href: `https://www.imdb.com/find/?q=${encodeURIComponent(
+          year ? `${mediaItem.title} ${year}` : mediaItem.title
+        )}`,
+      };
+  }
+};
+
 const Review: FunctionComponent<{ userRating: UserRating }> = (props) => {
   const { userRating } = props;
   const { user, isLoading } = useOtherUser(userRating.userId);
@@ -771,8 +805,28 @@ export const DetailsPage: FunctionComponent = () => {
           />
         </div>
         <div className="self-end min-w-0 pb-1">
-          <h1 className="text-2xl font-bold leading-tight break-words sm:text-3xl md:text-4xl">
-            {mediaItem.title}
+          <h1 className="flex flex-wrap items-center gap-x-2.5 gap-y-1 text-2xl font-bold leading-tight break-words sm:text-3xl md:text-4xl">
+            <span className="min-w-0">{mediaItem.title}</span>
+            <a
+              href={externalSearchLink(mediaItem).href}
+              target="_blank"
+              rel="noreferrer"
+              title={externalSearchLink(mediaItem).label}
+              aria-label={externalSearchLink(mediaItem).label}
+              className="inline-flex items-center justify-center shrink-0 w-8 h-8 rounded-lg border border-neutral-300 bg-neutral-100 text-neutral-800 hover:bg-neutral-200 dark:border-[#2c2d31] dark:bg-[#1f2023] dark:text-neutral-100 dark:hover:bg-[#26272c]"
+            >
+              <svg
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                strokeWidth="2.2"
+                className="w-[17px] h-[17px]"
+                aria-hidden="true"
+              >
+                <circle cx="11" cy="11" r="7" />
+                <path d="m20 20-3.8-3.8" />
+              </svg>
+            </a>
           </h1>
           {(facts.length > 0 || mediaItem.contentRating) && (
             <div className="mt-1 text-sm opacity-70">

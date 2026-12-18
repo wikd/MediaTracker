@@ -390,6 +390,13 @@ episode card, then Cast strip (mockup A).
   payloads for the hover badge (short string); `cast` still
   excluded as bulky/details-only. Test added in getItems.test.
 
+## External search link on details page (2026-12-18)
+
+- Magnifying-glass button beside the title (mockup A) opens a
+  title search in a new tab: games → IGDB, movies/TV → IMDb
+  (title + year), anime → AniList, books → Goodreads.
+  Client-only (`Details.tsx`, inline SVG icon).
+
 ## Remaining
 
 - [ ] Docker image publishing via GitHub Actions (build is slow: libvips
